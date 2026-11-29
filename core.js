@@ -12,9 +12,11 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bvht_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bvht_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = Object.assign({ max: 100, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
+const settings = Object.assign({ max: 20, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
 const progress = Object.assign({ stars: 0, stickers: [], stats: {}, videos: [] }, store.get('progress', {}));
-if (!settings.range100) { settings.max = 100; settings.range100 = true; }
+// Chỉ học trong phạm vi 20: các máy đã cài bản cũ (phạm vi 30–100) tự chuyển về 20
+if (!settings.range20) { settings.max = 20; settings.range20 = true; }
+settings.max = settings.max <= 10 ? 10 : 20;
 function save() { store.set('settings', settings); store.set('progress', progress); }
 function addStar(n = 1) {
   progress.stars += n; save();

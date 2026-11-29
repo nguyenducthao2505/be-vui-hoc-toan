@@ -163,13 +163,13 @@ function gameNumberLine() {
     if (!alive(tok)) return;
     if (round >= ROUNDS) { addStar(score); return finishScreen({ score, count: ROUNDS, title: 'Kỳ lân về đích rồi!', again: gameNumberLine }); }
     const M = settings.max; const U = M >= 30 && (round % 2 === 1 || (round >= 4 && Math.random() < .5)) ? 10 : 1; // U = 10: tia số theo chục
-    const N = U === 10 ? Math.floor(M / 10) : Math.min(10, M); // số ô − 1
+    const N = U === 10 ? Math.floor(M / 10) : Math.min(20, M); // số ô − 1
     const add = round < 4 || Math.random() < .5; const si = add ? rnd(0, N - 1) : rnd(1, N); const sk = add ? rnd(1, Math.min(3, N - si)) : rnd(1, Math.min(3, si));
     const start = si * U, step = sk * U, ans = add ? start + step : start - step, ai = add ? si + sk : si - sk; let tries = 0, done = false;
     const stepWord = U === 10 ? `${numWord(sk)} chục` : `${numWord(sk)} bước`;
     const q = add ? `Kỳ lân đang ở số ${numWord(start)}. Kỳ lân nhảy thêm ${stepWord}${U === 10 ? ', mỗi bước là mười' : ''}. Kỳ lân đến số mấy?` : `Kỳ lân đang ở số ${numWord(start)}. Kỳ lân lùi lại ${stepWord}${U === 10 ? ', mỗi bước là mười' : ''}. Kỳ lân đến số mấy?`;
     app.innerHTML = `<div class="quiz"><div class="prompt"><button class="icon-btn" id="rep">🔊</button> ${start} ${add ? '+' : '−'} ${step} = <span class="ans">?</span></div>
-      <div class="nline" id="nl"><div class="uni" id="uni">🦄</div><div class="tiles" style="grid-template-columns:repeat(${N + 1},1fr)">${Array.from({ length: N + 1 }, (_, k) => `<button data-n="${k}">${k * U}</button>`).join('')}</div></div>
+      <div class="nline" id="nl"><div class="uni" id="uni">🦄</div><div class="tiles" style="grid-template-columns:repeat(${N + 1},1fr);gap:${N > 10 ? 3 : 6}px">${Array.from({ length: N + 1 }, (_, k) => `<button data-n="${k}" style="${N > 10 ? 'font-size:clamp(14px,2vw,22px);height:64px;padding:0' : ''}">${k * U}</button>`).join('')}</div></div>
       <div class="muted">${U === 10 ? 'Mỗi ô cách nhau 10 (một chục). ' : ''}${add ? '➡️ Nhảy về phía trước là cộng thêm' : '⬅️ Lùi lại là trừ đi'}</div></div>`;
     const tiles = $$('.tiles button', app), uni = $('#uni');
     const place = n => { const t = tiles[n], nl = $('#nl'); uni.style.left = (t.offsetLeft + t.offsetWidth / 2) + 'px'; };

@@ -6,11 +6,11 @@
 
 | Nhóm | Nội dung |
 |---|---|
-| 🎮 Trò chơi (9) | Bảng số 100 · Tiên cá bắt ngọc · Tô màu theo số · Tiệc trà công chúa · Nối sao thần kỳ · Kỳ lân nhảy số · Bắt bóng bay · Lật thẻ · Xếp hình · Thử thách giọng nói (phạm vi 100) |
-| 📚 Bài học (phạm vi 100) | Học số 0–100 (bảng 100 ô) · Chục & đơn vị · Đếm · So sánh · Cộng, trừ không nhớ trong phạm vi 100 · Hình học · Quy luật (đếm thêm 2, 5, 10) · Vị trí |
+| 🎮 Trò chơi (9) | Bảng số · Tiên cá bắt ngọc · Tô màu theo số · Tiệc trà công chúa · Nối sao thần kỳ · Kỳ lân nhảy số · Bắt bóng bay · Lật thẻ · Xếp hình · Thử thách giọng nói |
+| 📚 Bài học (phạm vi 20) | Học số 0–20 · Chục & đơn vị (10–20) · Đếm · So sánh · Cộng, trừ không nhớ trong phạm vi 20 (như 14 + 3, 17 − 7) · Hình học · Quy luật · Vị trí |
 | 👑 Chủ đề | Công chúa – Nàng tiên – Tiên cá (mặc định) hoặc Thú cưng – Hoa quả; nhân vật dẫn dắt Tiên Nhỏ hoặc Cú Tí Hon |
 | 🎤 Giọng nói | Đọc câu hỏi, khen bé; bé bấm micro và nói đáp án |
-| 👨‍👩‍👧 Góc bố mẹ | Chủ đề, phạm vi số 10 / 20 / 100 (mặc định 100), tốc độ đọc, tiến độ |
+| 👨‍👩‍👧 Góc bố mẹ | Chủ đề, phạm vi số 0–10 hoặc 0–20 (mặc định 0–20), tốc độ đọc, tiến độ |
 
 ## Bản APK (cài thẳng lên Android, chạy offline)
 
@@ -54,7 +54,7 @@ games.js              bóng bay, lật thẻ, xếp hình
 cartoons.js           (để trống – phần hoạt hình đã gỡ)
 app.js                trang chủ, góc bố mẹ, điều hướng
 sw.js                 chạy offline (bản web)
-games2.js             5 trò chơi chủ đề công chúa + Bảng số 100
+games2.js             5 trò chơi chủ đề công chúa + Bảng số
 package.json, capacitor.config.json, android-setup.sh, android-icon-*.png, debug.keystore   dựng APK
 manifest.webmanifest  thông tin cài đặt ứng dụng
 icon-*.png            biểu tượng

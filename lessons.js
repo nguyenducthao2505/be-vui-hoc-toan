@@ -43,7 +43,8 @@ function genCompare() {
 /* 3. Phép cộng */
 /* Cộng không nhớ / trừ không nhớ trong phạm vi 100 (chương trình Toán 1) */
 function noCarryAddRaw(M) {
-  if (M <= 20 || Math.random() < .25) { const s = rnd(1, Math.min(M, 10)); const a = rnd(0, s); return [a, s - a]; }
+  if (M <= 10 || Math.random() < .4) { const s = rnd(1, Math.min(M, 10)); const a = rnd(0, s); return [a, s - a]; }
+  if (M <= 20) { const k = rnd(0, 3); if (k === 0) return [10, rnd(1, 10)]; const u = rnd(0, 8), b = rnd(1, 9 - u); return k === 1 ? [b, 10 + u] : [10 + u, b]; } // 10 + 6, 3 + 14, 14 + 3
   const k = rnd(0, 2);
   if (k === 0) { const a = 10 * rnd(1, 8); return [a, 10 * rnd(1, 9 - a / 10)]; }
   if (k === 1) { const t = rnd(1, 9), u = rnd(0, 8); return [t * 10 + u, rnd(1, 9 - u)]; }
@@ -51,7 +52,8 @@ function noCarryAddRaw(M) {
   return [at * 10 + au, bt * 10 + bu];
 }
 function noBorrowSubRaw(M) {
-  if (M <= 20 || Math.random() < .25) { const a = rnd(1, Math.min(M, 10)); return [a, rnd(0, a)]; }
+  if (M <= 10 || Math.random() < .4) { const a = rnd(1, Math.min(M, 10)); return [a, rnd(0, a)]; }
+  if (M <= 20) { const k = rnd(0, 3); if (k === 0) { const a = rnd(11, 20); return [a, a - 10]; } if (k === 1) return [20, 10]; const u = rnd(1, 9); return [10 + u, rnd(1, u)]; } // 17 − 7, 20 − 10, 18 − 5
   const k = rnd(0, 2);
   if (k === 0) { const a = 10 * rnd(2, 9); return [a, 10 * rnd(1, a / 10 - 1)]; }
   if (k === 1) { const t = rnd(1, 9), u = rnd(1, 9); return [t * 10 + u, rnd(1, u)]; }
@@ -62,7 +64,7 @@ function noBorrowSubRaw(M) {
 function noCarryAdd(M = settings.max) { for (let i = 0; i < 60; i++) { const [a, b] = noCarryAddRaw(M); if (a + b <= M) return [a, b]; } const s = rnd(1, Math.min(M, 10)), a = rnd(0, s); return [a, s - a]; }
 function noBorrowSub(M = settings.max) { for (let i = 0; i < 60; i++) { const [a, b] = noBorrowSubRaw(M); if (a <= M) return [a, b]; } const a = rnd(1, Math.min(M, 10)); return [a, rnd(0, a)]; }
 function genAdd() {
-  const M = settings.max; const [a, b] = M > 20 ? noCarryAdd(M) : (() => { const s = rnd(1, M), x = rnd(0, s); return [x, s - x]; })(); const s = a + b; const [e] = pick(THINGS);
+  const M = settings.max; const [a, b] = M > 10 ? noCarryAdd(M) : (() => { const s = rnd(1, M), x = rnd(0, s); return [x, s - x]; })(); const s = a + b; const [e] = pick(THINGS);
   const vis = s > 10 ? `<div class="eq">${placeValue(a)}<span class="opsym">+</span>${placeValue(b)}</div>` : s <= 10 ? `<div class="eq">${objs(a, e)}<span class="opsym">+</span>${objs(b, e)}</div>` : '';
   return numQ({
     prompt: `${a} + ${b} = ?`, speech: `${numWord(a)} cộng ${numWord(b)} bằng mấy?`,
@@ -74,7 +76,7 @@ function genAdd() {
 
 /* 4. Phép trừ */
 function genSub() {
-  const M = settings.max; const [a, b] = M > 20 ? noBorrowSub(M) : (() => { const x = rnd(1, M); return [x, rnd(0, x)]; })(); const r = a - b; const [e] = pick(THINGS);
+  const M = settings.max; const [a, b] = M > 10 ? noBorrowSub(M) : (() => { const x = rnd(1, M); return [x, rnd(0, x)]; })(); const r = a - b; const [e] = pick(THINGS);
   const vis = a <= 10 ? objs(a, e, k => k >= a - b ? 'gone' : '') : placeValue(a, Math.floor(b / 10), b % 10);
   return numQ({
     prompt: `${a} − ${b} = ?`, speech: `${numWord(a)} trừ ${numWord(b)} còn mấy?`,
@@ -154,7 +156,7 @@ function genTens() {
 }
 
 const MODULES = {
-  chuc: { name: 'Chục & đơn vị', ic: '🧮', color: '#7209b7', sub: 'Số đến 100', gen: genTens },
+  chuc: { name: 'Chục & đơn vị', ic: '🧮', color: '#7209b7', sub: 'Các số từ 10 đến 20', gen: genTens },
   dem: { name: 'Đếm số', ic: '🔢', color: '#fb8500', sub: 'Đếm đồ vật', gen: genCount },
   sosanh: { name: 'So sánh', ic: '🐊', color: '#219ebc', sub: 'Lớn hơn, bé hơn', gen: genCompare },
   cong: { name: 'Phép cộng', ic: '➕', color: '#2a9d8f', sub: 'Gộp lại', gen: genAdd },
