@@ -38,7 +38,9 @@ jobs:
       - name: Chuẩn bị thư mục web
         run: |
           mkdir -p www
-          cp index.html style.css core.js lessons.js games.js games2.js cartoons.js app.js manifest.webmanifest icon-192.png icon-512.png www/
+          cp index.html style.css *.js manifest.webmanifest icon-192.png icon-512.png www/
+          rm -f www/sw.js
+          if [ -d img ]; then cp -r img www/; fi
 
       - name: Cài Capacitor và plugin giọng nói
         run: npm install
