@@ -1,5 +1,5 @@
 /* Bộ nhớ đệm để chạy offline. Khi sửa mã, tăng số phiên bản bên dưới. */
-const CACHE = 'bvht-v8';
+const CACHE = 'bvht-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './style.css',
   './core.js', './lessons.js', './lessons2.js', './timo.js', './app.js',
   './icon-192.png', './icon-512.png', './maskable-512.png'];

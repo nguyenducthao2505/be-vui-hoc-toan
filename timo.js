@@ -44,7 +44,7 @@ function genBalance() {
   if (v === 1) { // chuỗi: 1A = x B, 1B = y C -> 1A = xy C
     const x = rnd(2, 3), y = rnd(2, 3), ans = x * y;
     return numQ({ prompt: `1 🍉 = ${x} 🍊, 1 🍊 = ${y} 🍎. Vậy 1 🍉 = mấy 🍎?`, speech: `Một quả dưa hấu nặng bằng ${numWord(x)} quả cam. Một quả cam nặng bằng ${numWord(y)} quả táo. Vậy một quả dưa hấu nặng bằng mấy quả táo?`,
-      visual: `<div class="row">${balanceHTML(many('dua-hau', 1), '🍊'.repeat(x))}${balanceHTML('🍊', many('tao', y))}</div>`, options: numOptions(ans, 2, 12), answer: ans, explain: `Dưa hấu bằng ${numWord(x)} quả cam, mỗi quả cam bằng ${numWord(y)} quả táo, nên bằng ${numWord(ans)} quả táo.` });
+      visual: `<div class="row">${balanceHTML(many('dua-hau', 1), many('cam', x))}${balanceHTML(many('cam', 1), many('tao', y))}</div>`, options: numOptions(ans, 2, 12), answer: ans, explain: `Dưa hấu bằng ${numWord(x)} quả cam, mỗi quả cam bằng ${numWord(y)} quả táo, nên bằng ${numWord(ans)} quả táo.` });
   }
   // cân số: a + b = c + ?
   const M = Math.min(TM(), 20); const a = rnd(1, 9), b = rnd(1, Math.min(9, M - a)), c = rnd(1, a + b - 1), ans = a + b - c;
