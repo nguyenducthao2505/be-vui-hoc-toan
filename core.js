@@ -229,7 +229,7 @@ const FAIRY_SVG = `<svg viewBox="0 0 100 120"><defs>
 /* ==== Kho hình ảnh ====
    Ảnh vẽ bằng Gemini đặt trong thư mục img/ (tên-tệp.webp). Tệp nào đã có thì ghi tên vào ART_LIST;
    chưa có thì ứng dụng tự dùng biểu tượng emoji thay thế, nên app luôn chạy được. */
-const ART_LIST = new Set([/*ART_LIST*/]);
+const ART_LIST = new Set([/*ART_LIST*/'tien-goc', 'tien-chao', 'tien-chi', 'tien-reo', 'tien-dong-vien', 'tien-nghi', 'vuong-mien', 'kim-cuong', 'vo-so', 'ngoc-trai', 'ky-lan', 'banh-cupcake', 'no', 'hoa-hong', 'hoa-tulip', 'buom', 'dau-tay', 'tao', 'ngoi-sao', 'trai-tim', 'bong-bay', 'ca-nho', 'keo-mut', 'gau-bong', 'hop-qua', 'nhan', 'nen-dong-co', 'nen-lau-dai', 'nen-bien', 'nen-lop-hoc', 'nen-tiec-tra', 'nen-dem']);
 const hasArt = k => ART_LIST.has(k);
 const artSrc = k => `img/${k}.webp`;
 const ART = {
