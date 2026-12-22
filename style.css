@@ -327,3 +327,11 @@ body.princess .cloud{opacity:.55}
 .owl.sad .mascot-img{animation:tilt 1s ease-in-out 1}
 .owl .mascot-img{animation:bob 2.4s ease-in-out infinite}
 .hero .owl{width:150px;height:170px}
+
+/* ===== Màn hướng dẫn ===== */
+.guide{max-width:900px;margin:10px auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center}
+.guide .owl{width:200px;height:240px}
+.guide-card{flex:1 1 380px;background:rgba(255,255,255,.93);border-radius:28px;padding:22px 26px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.guide-card h2{margin:0 0 10px;font-size:clamp(26px,3.6vw,36px);color:#7b2cbf}
+.guide-card p{font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.5;margin:0 0 16px}
+.quiz-top .help{width:46px;height:46px;font-size:22px}

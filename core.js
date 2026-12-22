@@ -12,7 +12,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bvht_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bvht_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = Object.assign({ max: 100, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
+const settings = Object.assign({ pack: true, guide: true, max: 100, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
 const progress = Object.assign({ stars: 0, stickers: [], stats: {}, videos: [] }, store.get('progress', {}));
 // Phạm vi học: 20, 40, 60 hoặc 100 (mặc định 100). Máy đã cài bản cũ tự chuyển sang 100 một lần.
 const RANGES = [20, 40, 60, 100];
@@ -68,6 +68,40 @@ const Native = (() => {
   return { on, tts: on ? P.TextToSpeech : null, sr: on ? P.SpeechRecognition : null };
 })();
 
+/* ---- Gói thuyết minh: giọng AI Hoài My thu sẵn (img/vo/<mã>.mp3) ----
+   Câu được tách thành các đoạn: phần chữ và phần số (đọc bằng chữ). Mỗi đoạn có một tệp mp3,
+   tạo tự động trên GitHub Actions từ voice/phrases.json. Thiếu đoạn nào thì dùng giọng của máy. */
+const voiceKey = t => t.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+function fnv(s) { let h = 0x811c9dc5; for (const x of new TextEncoder().encode(s)) { h ^= x; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
+let NUM_RE = null;
+function splitSpeech(text) {
+  if (!NUM_RE) { const ws = []; for (let n = 0; n <= 100; n++) ws.push(numWord(n)); ws.sort((a, b) => b.length - a.length);
+    NUM_RE = new RegExp('(?<![\\p{L}])(' + ws.map(w => w.replace(/ /g, '\\s+')).join('|') + ')(?![\\p{L}])', 'giu'); }
+  const out = [], sents = String(text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*/g) || [];
+  for (let sn of sents) { sn = sn.trim(); if (!sn) continue; let last = 0; NUM_RE.lastIndex = 0; let m;
+    while ((m = NUM_RE.exec(sn))) { const pre = sn.slice(last, m.index).trim(); if (pre) out.push(pre); out.push(m[0].trim()); last = m.index + m[0].length; }
+    const rest = sn.slice(last).trim(); if (rest) out.push(rest); }
+  return out.map(x => x.replace(/^[\s,;:–-]+/, '')).filter(x => /[\p{L}\d]/u.test(x)).map(voiceKey);
+}
+const Voice = {
+  set: new Set(window.VOICE_HASHES || []), cur: null, token: 0,
+  can(text) { if (!this.set.size || settings.pack === false) return null; const ks = splitSpeech(text).map(fnv); return ks.length && ks.every(k => this.set.has(k)) ? ks : null; },
+  play(keys) {
+    const tok = ++this.token; const rate = Math.max(.6, Math.min(1.5, (settings.rate || .9) / .9));
+    const auds = keys.map(k => { const a = new Audio(`img/vo/${k}.mp3`); a.preload = 'auto'; a.playbackRate = rate; return a; });
+    return new Promise(res => {
+      let i = 0; Owl.talk(true);
+      const next = () => {
+        if (tok !== this.token || i >= auds.length) { Owl.talk(false); this.cur = null; return res(); }
+        const a = auds[i++]; this.cur = a; a.onended = () => setTimeout(next, 40); a.onerror = () => next();
+        a.play().catch(() => next());
+      };
+      next();
+    });
+  },
+  stop() { this.token++; if (this.cur) { try { this.cur.pause(); } catch (e) {} this.cur = null; } }
+};
+
 /* ---- Giọng đọc (Text-to-Speech) ---- */
 const TTS = {
   voice: null, ok: !!Native.tts || 'speechSynthesis' in window, nativeVi: null,
@@ -84,7 +118,9 @@ const TTS = {
     choose(); speechSynthesis.onvoiceschanged = choose;
   },
   say(text, opt = {}) {
-    if (!settings.voice || !this.ok || !text) return Promise.resolve();
+    if (!settings.voice || !text) return Promise.resolve();
+    this.stop(); const ks = Voice.can(text); if (ks) return Voice.play(ks);
+    if (!this.ok) return Promise.resolve();
     if (Native.tts) {
       return new Promise(res => {
         let done = false; const fin = () => { if (done) return; done = true; Owl.talk(false); res(); };
@@ -104,7 +140,7 @@ const TTS = {
       setTimeout(fin, 1500 + text.length * 110 / (settings.rate || 1));
     });
   },
-  stop() { if (Native.tts) Native.tts.stop().catch(() => {}); else if ('speechSynthesis' in window) speechSynthesis.cancel(); Owl.talk(false); }
+  stop() { Voice.stop(); if (Native.tts) Native.tts.stop().catch(() => {}); else if ('speechSynthesis' in window) speechSynthesis.cancel(); Owl.talk(false); }
 };
 
 /* ---- Nhận giọng nói (Speech Recognition) ---- */

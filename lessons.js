@@ -176,7 +176,7 @@ function runQuiz(key, { count = 10, mixed = false, listenAuto = settings.autoLis
     const mk = mixed ? pick(Object.keys(MODULES)) : key; setScene(MODULES[mk].bg);
     const q = MODULES[mk].gen(); let tries = 0, done = false;
     app.innerHTML = `<div class="quiz">
-      <div class="quiz-top">${Owl.html('small')}<div class="progress"><div style="width:${i / count * 100}%"></div></div><b>${i + 1}/${count}</b></div>
+      <div class="quiz-top">${Owl.html('small')}<button class="icon-btn help" aria-label="Hướng dẫn">❓</button><div class="progress"><div style="width:${i / count * 100}%"></div></div><b>${i + 1}/${count}</b></div>
       <div class="prompt"><button class="icon-btn speak" aria-label="Nghe lại">🔊</button><span>${q.prompt}</span></div>
       <div class="visual">${q.visual}</div>
       <div class="options ${q.optClass || ''}">${q.options.map((o, k) => `<button class="opt ${/<small|<svg/.test(String(o.html)) ? 'col' : ''}" data-k="${k}">${o.html}</button>`).join('')}</div>
@@ -198,6 +198,7 @@ function runQuiz(key, { count = 10, mixed = false, listenAuto = settings.autoLis
     };
     btns.forEach(b => b.onclick = () => choose(+b.dataset.k));
     $('.speak', app).onclick = () => TTS.say(q.speech);
+    $('.help', app).onclick = () => TTS.say(GUIDES[mixed ? 'thuthach' : key] || q.speech);
     const doListen = async () => {
       if (done || !mic) return; mic.classList.add('listening'); heard.textContent = '👂 Con nói đi...';
       try {

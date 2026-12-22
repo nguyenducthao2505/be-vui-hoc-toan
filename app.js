@@ -24,6 +24,7 @@ function home() {
     <h2 class="section-title">🎁 Khác</h2>
     <div class="home-grid">${tile('suutap', '🎁', 'Bộ sưu tập', `${progress.stickers.length} hình dán`, '#52b788')}${tile('bome', '👨‍👩‍👧', 'Góc bố mẹ', 'Cài đặt & tiến độ', '#577590')}</div>`;
   $$('.tile', app).forEach(t => t.onclick = () => { sfx.pop(); go(t.dataset.h); });
+  if (!window.__welcomed) { window.__welcomed = true; TTS.say(GUIDES.home); }
 }
 
 function stickerBook() {
@@ -53,6 +54,8 @@ function parentScreen() {
     <label>Phạm vi số <select id="sMax">${RANGES.map(v => `<option value="${v}">0 – ${v}</option>`).join('')}</select></label>
     <label>Tốc độ đọc <input type="range" id="sRate" min="0.6" max="1.3" step="0.05" value="${settings.rate}"></label>
     <label>Giọng đọc <input type="checkbox" id="sVoice" ${settings.voice ? 'checked' : ''}></label>
+    <label>Dùng gói thuyết minh có sẵn (giọng Hoài My, ${Voice.set.size} đoạn) <input type="checkbox" id="sPack" ${settings.pack !== false ? 'checked' : ''}></label>
+    <label>Đọc hướng dẫn ở đầu mỗi bài <input type="checkbox" id="sGuide" ${settings.guide !== false ? 'checked' : ''}></label>
     <label>Âm thanh hiệu ứng <input type="checkbox" id="sSfx" ${settings.sfx ? 'checked' : ''}></label>
     <label>Tự bật micro sau mỗi câu hỏi <input type="checkbox" id="sAuto" ${settings.autoListen ? 'checked' : ''}></label>
     <div class="row" style="margin-top:12px"><button class="btn" id="testV">🔊 Thử giọng đọc</button>${SR ? '<button class="btn" id="testM">🎤 Thử micro</button>' : ''}</div>
@@ -68,7 +71,7 @@ function parentScreen() {
     <div class="row" style="margin-top:16px"><button class="btn warn" id="reset">🗑️ Xoá tiến độ</button><button class="btn primary" id="done">✅ Xong</button></div>
   </div>`;
   $('#sMax').value = String(settings.max); $('#sTheme').value = settings.theme; $('#sMascot').value = settings.mascot;
-  const upd = () => { settings.childName = $('#sName').value.trim().slice(0, 20); settings.max = +$('#sMax').value; settings.rate = +$('#sRate').value; settings.voice = $('#sVoice').checked; settings.sfx = $('#sSfx').checked; settings.autoListen = $('#sAuto').checked; settings.theme = $('#sTheme').value; settings.mascot = $('#sMascot').value; save(); applyTheme(); };
+  const upd = () => { settings.childName = $('#sName').value.trim().slice(0, 20); settings.max = +$('#sMax').value; settings.rate = +$('#sRate').value; settings.voice = $('#sVoice').checked; settings.sfx = $('#sSfx').checked; settings.autoListen = $('#sAuto').checked; settings.pack = $('#sPack').checked; settings.guide = $('#sGuide').checked; settings.theme = $('#sTheme').value; settings.mascot = $('#sMascot').value; save(); applyTheme(); };
   $$('input,select', app).forEach(el => { el.onchange = upd; });
   $('#testV').onclick = () => { upd(); TTS.say('Xin chào! Mình là Cú Tí Hon. Ba cộng hai bằng năm.'); };
   const tm = $('#testM'); if (tm) tm.onclick = async () => { try { const a = await listen(); toast(a.length ? 'Nghe được: ' + a[0] : 'Không nghe thấy gì'); } catch (e) { toast('Lỗi micro: ' + e); } };
@@ -83,9 +86,9 @@ function route() {
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
   switch (a) {
     case '': case undefined: return home();
-    case 'hoc': return learnNumbers();
-    case 'bai': return MODULES[b] ? runQuiz(b) : home();
-    case 'thuthach': return runQuiz(null, { mixed: true, listenAuto: !!SR });
+    case 'hoc': return guideScreen('hoc', 'Học số', learnNumbers);
+    case 'bai': return MODULES[b] ? guideScreen(b, MODULES[b].name, () => runQuiz(b)) : home();
+    case 'thuthach': return guideScreen('thuthach', 'Ôn tập tổng hợp', () => runQuiz(null, { mixed: true, listenAuto: !!SR }));
     case 'suutap': return stickerBook();
     case 'bome': return parentGate();
     default: return home();
