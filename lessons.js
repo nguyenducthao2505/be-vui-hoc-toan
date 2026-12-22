@@ -169,17 +169,17 @@ const MODULES = {
 /* ---- Bộ máy chạy bài học ---- */
 function runQuiz(key, { count = 10, mixed = false, listenAuto = settings.autoListen } = {}) {
   const tok = screenTok; let i = 0, score = 0;
-  setTitle(mixed ? 'Thử thách giọng nói' : MODULES[key].name);
+  setTitle(mixed ? 'Ôn tập tổng hợp' : MODULES[key].name);
   const next = () => {
     if (!alive(tok)) return;
     if (i >= count) return finishScreen({ score, count, again: () => runQuiz(key, { count, mixed, listenAuto }) });
-    const mk = mixed ? pick(['dem', 'cong', 'tru', 'sosanh', 'hinh']) : key;
+    const mk = mixed ? pick(Object.keys(MODULES)) : key; setScene(MODULES[mk].bg);
     const q = MODULES[mk].gen(); let tries = 0, done = false;
     app.innerHTML = `<div class="quiz">
       <div class="quiz-top">${Owl.html('small')}<div class="progress"><div style="width:${i / count * 100}%"></div></div><b>${i + 1}/${count}</b></div>
       <div class="prompt"><button class="icon-btn speak" aria-label="Nghe lại">🔊</button><span>${q.prompt}</span></div>
       <div class="visual">${q.visual}</div>
-      <div class="options ${q.optClass || ''}">${q.options.map((o, k) => `<button class="opt" data-k="${k}">${o.html}</button>`).join('')}</div>
+      <div class="options ${q.optClass || ''}">${q.options.map((o, k) => `<button class="opt ${/<small|<svg/.test(String(o.html)) ? 'col' : ''}" data-k="${k}">${o.html}</button>`).join('')}</div>
       ${SR ? '<button class="mic"><b>🎤</b>Bấm rồi nói đáp án</button>' : ''}
       <div class="heard"></div></div>`;
     const btns = $$('.opt', app), heard = $('.heard', app), mic = $('.mic', app);

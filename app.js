@@ -2,33 +2,25 @@
 'use strict';
 const app = document.getElementById('app');
 
-const GAMES = [
-  { h: 'bang100', ic: '🔢', name: 'Bảng số', sub: 'Tìm số, liền trước, liền sau', color: '#ff006e' },
-  { h: 'ngoc', ic: '🧜‍♀️', name: 'Tiên cá bắt ngọc', sub: 'Bơi theo đáp án', color: '#0096c7' },
-  { h: 'tomau', ic: '🎨', name: 'Tô màu theo số', sub: 'Lâu đài, hoa, kỳ lân', color: '#e056fd' },
-  { h: 'tiec', ic: '🫖', name: 'Tiệc trà công chúa', sub: 'Đếm đủ món', color: '#ff8fab' },
-  { h: 'noisao', ic: '✨', name: 'Nối sao thần kỳ', sub: 'Đếm 1, 2, 3…', color: '#5a189a' },
-  { h: 'kylan', ic: '🦄', name: 'Kỳ lân nhảy số', sub: 'Cộng trừ trên tia số', color: '#9d4edd' },
-  { h: 'bong', ic: '🎈', name: 'Bắt bóng bay', sub: 'Nghe và chạm', color: '#f77f00' },
-  { h: 'the', ic: '🃏', name: 'Lật thẻ', sub: 'Ghép số với hình', color: '#7209b7' },
-  { h: 'xep', ic: '🧩', name: 'Xếp hình', sub: 'Kéo hình vào ô', color: '#06d6a0' },
-  { h: 'thuthach', ic: '🎤', name: 'Thử thách giọng nói', sub: 'Nói to đáp án', color: '#ef476f' }
-];
+/* Thứ tự các bài trên trang chủ */
+const LESSON_ORDER = ['dem', 'chuc', 'tachgop', 'cong', 'tru', 'loivan', 'tranh', 'sosanh', 'hinh', 'quyluat', 'vitri', 'thutu', 'dongho', 'dodai'];
 
 function home() {
   setTitle('Bé Vui Học Toán');
   const name = settings.childName ? ' ' + escapeHtml(settings.childName) : '';
+  const mTile = k => { const m = MODULES[k], st = progress.stats[k]; return tile('bai/' + k, m.icon && hasArt(m.icon) ? art(m.icon, 'tile-art') : m.ic, m.name, m.sub, m.color, st ? `<span class="badge">✔ ${st.ok}</span>` : ''); };
   const tile = (h, ic, nm, sub, color, badge = '') => `<button class="tile" style="background:${color}" data-h="${h}"><span class="ic">${ic}</span>${nm}<small>${sub}</small>${badge}</button>`;
   const warn = [];
   if (Native.on ? TTS.nativeVi === false : (TTS.ok && !TTS.voice && speechSynthesis.getVoices().length)) warn.push('Máy chưa có giọng đọc tiếng Việt – xem hướng dẫn trong “Góc bố mẹ”.');
   if (!TTS.ok) warn.push('Trình duyệt không hỗ trợ giọng đọc. Hãy mở bằng Google Chrome.');
   app.innerHTML = `<div class="hero">${Owl.html()}<div class="bubble">Chào ${settings.theme === 'princess' ? 'công chúa nhỏ' : 'bé'}${name}! Hôm nay mình học gì nào? ${settings.theme === 'princess' ? '👑' : '🌈'}</div></div>
     ${warn.map(w => `<div class="warn">⚠️ ${w}</div>`).join('')}
-    <h2 class="section-title">🎮 Trò chơi</h2>
-    <div class="home-grid">${GAMES.map(g => tile(g.h, g.ic, g.name, g.sub, g.color)).join('')}</div>
     <h2 class="section-title">📚 Học toán</h2>
-    <div class="home-grid">${tile('hoc', '🔟', 'Học số', `Từ 0 đến ${settings.max}`, '#ffb703')}
-      ${Object.entries(MODULES).map(([k, m]) => { const s = progress.stats[k]; return tile('bai/' + k, m.ic, m.name, m.sub, m.color, s ? `<span class="badge">✔ ${s.ok}</span>` : ''); }).join('')}</div>
+    <div class="home-grid">${tile('hoc', hasArt('ic-hoc-so') ? art('ic-hoc-so', 'tile-art') : '🔟', 'Học số', `Từ 0 đến ${settings.max}`, '#ffb703')}
+      ${LESSON_ORDER.filter(k => MODULES[k]).map(k => mTile(k)).join('')}</div>
+    <h2 class="section-title">🧠 Toán tư duy TIMO</h2>
+    <div class="home-grid">${Object.keys(TIMO).map(k => mTile(k)).join('')}
+      ${tile('thuthach', hasArt('ic-on-tap') ? art('ic-on-tap', 'tile-art') : '🎤', 'Ôn tập tổng hợp', 'Trộn các bài, nói to đáp án', '#ef476f')}</div>
     <h2 class="section-title">🎁 Khác</h2>
     <div class="home-grid">${tile('suutap', '🎁', 'Bộ sưu tập', `${progress.stickers.length} hình dán`, '#52b788')}${tile('bome', '👨‍👩‍👧', 'Góc bố mẹ', 'Cài đặt & tiến độ', '#577590')}</div>`;
   $$('.tile', app).forEach(t => t.onclick = () => { sfx.pop(); go(t.dataset.h); });
@@ -58,7 +50,7 @@ function parentScreen() {
     <label>Tên của bé <input type="text" id="sName" value="${escapeHtml(settings.childName)}" placeholder="VD: Bống"></label>
     <label>Chủ đề <select id="sTheme"><option value="princess">👑 Công chúa – Nàng tiên – Tiên cá</option><option value="animal">🐶 Thú cưng – Hoa quả</option></select></label>
     <label>Nhân vật dẫn dắt <select id="sMascot"><option value="tien">🧚 Tiên Nhỏ</option><option value="cu">🦉 Cú Tí Hon</option></select></label>
-    <label>Phạm vi số <select id="sMax"><option value="10">0 – 10</option><option value="20">0 – 20</option></select></label>
+    <label>Phạm vi số <select id="sMax">${RANGES.map(v => `<option value="${v}">0 – ${v}</option>`).join('')}</select></label>
     <label>Tốc độ đọc <input type="range" id="sRate" min="0.6" max="1.3" step="0.05" value="${settings.rate}"></label>
     <label>Giọng đọc <input type="checkbox" id="sVoice" ${settings.voice ? 'checked' : ''}></label>
     <label>Âm thanh hiệu ứng <input type="checkbox" id="sSfx" ${settings.sfx ? 'checked' : ''}></label>
@@ -86,6 +78,7 @@ function parentScreen() {
 }
 
 function route() {
+  setScene(null);
   screenTok++; TTS.stop(); stopRec(); app.scrollTop = 0;
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
   switch (a) {
@@ -93,15 +86,6 @@ function route() {
     case 'hoc': return learnNumbers();
     case 'bai': return MODULES[b] ? runQuiz(b) : home();
     case 'thuthach': return runQuiz(null, { mixed: true, listenAuto: !!SR });
-    case 'bong': return gameBalloons();
-    case 'ngoc': return gamePearls();
-    case 'tomau': return gameColor();
-    case 'tiec': return gameTea();
-    case 'noisao': return gameDots();
-    case 'kylan': return gameNumberLine();
-    case 'the': return gameMemory();
-    case 'xep': return gameShapes();
-    case 'bang100': return gameHundred();
     case 'suutap': return stickerBook();
     case 'bome': return parentGate();
     default: return home();

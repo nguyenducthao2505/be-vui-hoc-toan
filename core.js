@@ -12,11 +12,12 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bvht_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bvht_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = Object.assign({ max: 20, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
+const settings = Object.assign({ max: 100, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
 const progress = Object.assign({ stars: 0, stickers: [], stats: {}, videos: [] }, store.get('progress', {}));
-// Chỉ học trong phạm vi 20: các máy đã cài bản cũ (phạm vi 30–100) tự chuyển về 20
-if (!settings.range20) { settings.max = 20; settings.range20 = true; }
-settings.max = settings.max <= 10 ? 10 : 20;
+// Phạm vi học: 20, 40, 60 hoặc 100 (mặc định 100). Máy đã cài bản cũ tự chuyển sang 100 một lần.
+const RANGES = [20, 40, 60, 100];
+if (!settings.rangeV3) { settings.max = 100; settings.rangeV3 = true; }
+if (!RANGES.includes(settings.max)) settings.max = RANGES.find(r => r >= settings.max) || 100;
 function save() { store.set('settings', settings); store.set('progress', progress); }
 function addStar(n = 1) {
   progress.stars += n; save();
@@ -225,12 +226,62 @@ const FAIRY_SVG = `<svg viewBox="0 0 100 120"><defs>
 <circle cx="36" cy="47" r="3.5" fill="#ff8fab" opacity=".7"/><circle cx="64" cy="47" r="3.5" fill="#ff8fab" opacity=".7"/>
 <path class="beak" style="transform-box:fill-box;transform-origin:50% 0" d="M45 49 Q50 54 55 49 Q50 51 45 49Z" fill="#e5383b"/>
 </g></svg>`;
+/* ==== Kho hình ảnh ====
+   Ảnh vẽ bằng Gemini đặt trong thư mục img/ (tên-tệp.webp). Tệp nào đã có thì ghi tên vào ART_LIST;
+   chưa có thì ứng dụng tự dùng biểu tượng emoji thay thế, nên app luôn chạy được. */
+const ART_LIST = new Set([/*ART_LIST*/]);
+const hasArt = k => ART_LIST.has(k);
+const artSrc = k => `img/${k}.webp`;
+const ART = {
+  'vuong-mien': ['👑', 'chiếc vương miện'], 'kim-cuong': ['💎', 'viên kim cương'], 'vo-so': ['🐚', 'vỏ sò'], 'ngoc-trai': ['⚪', 'viên ngọc trai'],
+  'ky-lan': ['🦄', 'chú kỳ lân'], 'banh-cupcake': ['🧁', 'chiếc bánh'], 'no': ['🎀', 'chiếc nơ'], 'hoa-hong': ['🌹', 'bông hoa hồng'],
+  'hoa-tulip': ['🌷', 'bông tulip'], 'buom': ['🦋', 'con bướm'], 'dau-tay': ['🍓', 'quả dâu'], 'tao': ['🍎', 'quả táo'], 'cam': ['🍊', 'quả cam'],
+  'ngoi-sao': ['⭐', 'ngôi sao'], 'trai-tim': ['💖', 'trái tim'], 'bong-bay': ['🎈', 'quả bóng bay'], 'ca-nho': ['🐠', 'chú cá'],
+  'keo-mut': ['🍭', 'cây kẹo mút'], 'gau-bong': ['🧸', 'chú gấu bông'], 'hop-qua': ['🎁', 'hộp quà'], 'nhan': ['💍', 'chiếc nhẫn'],
+  'chim-non': ['🐦', 'chú chim'], 'meo-con': ['🐱', 'mèo con'], 'ech-con': ['🐸', 'chú ếch'], 'ga-con': ['🐥', 'chú gà con'],
+  'tho-con': ['🐰', 'bạn thỏ'], 'dua-hau': ['🍉', 'quả dưa hấu'], 'chuoi': ['🍌', 'quả chuối'], 'but-chi': ['✏️', 'cây bút chì'],
+  // vật chứa
+  'gio': ['🧺', 'cái giỏ'], 'dia': ['🍽️', 'cái đĩa'], 'ruong-bau': ['🧰', 'rương báu'], 'be-ca': ['🫙', 'bể cá'],
+  // bạn nhỏ (dùng cho xếp hàng, so sánh chiều cao)
+  'ban-na': ['👧', 'Na'], 'ban-an': ['👦', 'An'], 'ban-binh': ['🧒', 'Bình'], 'ban-chi': ['👧🏻', 'Chi'], 'ban-minh': ['👦🏻', 'Minh'],
+  // hình khối trong đời sống
+  'dong-ho-tron': ['🕰️', 'đồng hồ'], 'banh-quy': ['🍪', 'bánh quy'], 'guong-tron': ['🪞', 'gương tròn'],
+  'cua-so': ['🪟', 'cửa sổ'], 'khung-anh': ['🖼️', 'khung ảnh'], 'goi-vuong': ['🟪', 'gối vuông'],
+  'mieng-dua': ['🍉', 'miếng dưa hấu'], 'mu-tiec': ['🥳', 'mũ sinh nhật'], 'banh-kep': ['🥪', 'bánh kẹp'],
+  'cua-ra-vao': ['🚪', 'cửa ra vào'], 'quyen-sach': ['📕', 'quyển sách'], 'thanh-socola': ['🍫', 'thanh sô-cô-la'],
+  'xuc-xac': ['🎲', 'xúc xắc'], 'khoi-go': ['🧊', 'khối gỗ'], 'hop-qua-vuong': ['🎁', 'hộp quà'],
+  'hop-giay': ['👟', 'hộp giày'], 'hop-sua': ['🥛', 'hộp sữa'], 'hop-qua-dai': ['📦', 'hộp quà dài'],
+  // phần thưởng
+  'cup': ['🏆', 'cúp'], 'huy-chuong': ['🏅', 'huy chương'], 'ruong-mo': ['💰', 'rương báu'], 'binh-phep': ['🧪', 'bình phép'], 'huy-hieu': ['🌟', 'huy hiệu']
+};
+function art(k, cls = '') { const a = ART[k] || ['❓', k]; return hasArt(k) ? `<img class="art ${cls}" src="${artSrc(k)}" alt="" draggable="false">` : `<span class="emo ${cls}">${a[0]}</span>`; }
+const artName = k => (ART[k] || ['', k])[1];
+/* Tư thế của Tiên Nhỏ (ảnh Gemini) */
+const MASCOT_POSE = { idle: 'tien-chi', happy: 'tien-reo', sad: 'tien-dong-vien', hello: 'tien-chao', think: 'tien-nghi' };
+function mascotInner(pose = 'idle') {
+  if (settings.mascot === 'cu') return OWL_SVG;
+  const k = MASCOT_POSE[pose] || pose;
+  return hasArt(k) ? `<img class="mascot-img" src="${artSrc(k)}" alt="">` : FAIRY_SVG;
+}
+/* Phông nền theo bài */
+function setScene(bg) {
+  const a = document.getElementById('app');
+  if (bg && hasArt(bg)) { a.style.backgroundImage = `linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),url(${artSrc(bg)})`; a.classList.add('has-bg'); }
+  else { a.style.backgroundImage = ''; a.classList.remove('has-bg'); }
+}
+
 const Owl = {
-  html(cls = '') { return `<div class="owl ${cls}" onclick="Owl.poke(this)">${settings.mascot === 'cu' ? OWL_SVG : FAIRY_SVG}</div>`; },
+  html(cls = '', pose = 'idle') { return `<div class="owl ${cls}" onclick="Owl.poke(this)">${mascotInner(pose)}</div>`; },
   name() { return settings.mascot === 'cu' ? 'Cú Tí Hon' : 'Tiên Nhỏ'; },
   each(f) { $$('.owl').forEach(f); },
   talk(on) { this.each(o => o.classList.toggle('talk', on)); },
-  mood(m) { this.each(o => { o.classList.remove('happy', 'sad'); void o.offsetWidth; o.classList.add(m); setTimeout(() => o.classList.remove(m), 1600); }); },
+  mood(m) {
+    this.each(o => {
+      o.classList.remove('happy', 'sad'); void o.offsetWidth; o.classList.add(m);
+      const img = o.querySelector('.mascot-img'); if (img && hasArt(MASCOT_POSE[m])) img.src = artSrc(MASCOT_POSE[m]);
+      setTimeout(() => { o.classList.remove(m); if (img && hasArt(MASCOT_POSE.idle)) img.src = artSrc(MASCOT_POSE.idle); }, 1800);
+    });
+  },
   poke(el) { sfx.boing(); this.mood('happy'); TTS.say(pick([`Chào bạn nhỏ! Mình là ${this.name()}.`, 'Hôm nay mình cùng học toán nhé!', settings.mascot === 'cu' ? 'Hu hu! Bạn giỏi lắm đó!' : 'Phép thuật toán học, biến!', 'Cùng chơi với mình nào!'])); }
 };
 
@@ -244,10 +295,10 @@ function go(h) { location.hash = h; }
 
 /* ---- Đồ vật để đếm ---- */
 const THINGS_ANIMAL = [['🍎', 'quả táo'], ['🍌', 'quả chuối'], ['🐟', 'con cá'], ['🐥', 'chú gà con'], ['⭐', 'ngôi sao'], ['🚗', 'chiếc ô tô'], ['🎈', 'quả bóng bay'], ['🐞', 'con bọ rùa'], ['🍓', 'quả dâu'], ['🐶', 'chú cún'], ['🌸', 'bông hoa'], ['🦋', 'con bướm'], ['🐢', 'chú rùa'], ['🍊', 'quả cam']];
-const THINGS_PRINCESS = [['👑', 'chiếc vương miện'], ['💎', 'viên kim cương'], ['🐚', 'vỏ sò'], ['🦄', 'chú kỳ lân'], ['🧁', 'chiếc bánh'], ['🎀', 'chiếc nơ'], ['🌸', 'bông hoa'], ['🦋', 'con bướm'], ['🧚', 'nàng tiên'], ['🧜‍♀️', 'nàng tiên cá'], ['👸', 'cô công chúa'], ['🪄', 'cây đũa thần'], ['🍓', 'quả dâu'], ['⭐', 'ngôi sao'], ['🐠', 'chú cá'], ['💍', 'chiếc nhẫn'], ['🌷', 'bông tulip'], ['🍭', 'cây kẹo mút'], ['🏰', 'tòa lâu đài'], ['💖', 'trái tim']];
+const PRINCESS_KEYS = ['vuong-mien', 'kim-cuong', 'vo-so', 'ngoc-trai', 'ky-lan', 'banh-cupcake', 'no', 'hoa-hong', 'hoa-tulip', 'buom', 'dau-tay', 'tao', 'ngoi-sao', 'trai-tim', 'bong-bay', 'ca-nho', 'keo-mut', 'gau-bong', 'hop-qua', 'nhan'];
 const THINGS = [];
 function applyTheme() {
-  THINGS.splice(0, THINGS.length, ...(settings.theme === 'princess' ? THINGS_PRINCESS : THINGS_ANIMAL));
+  THINGS.splice(0, THINGS.length, ...(settings.theme === 'princess' ? PRINCESS_KEYS.map(k => [art(k), artName(k), k]) : THINGS_ANIMAL));
   document.body.classList.toggle('princess', settings.theme === 'princess');
 }
 const COLORS = ['#e63946', '#fb8500', '#ffb703', '#2a9d8f', '#219ebc', '#8e44ad', '#ff006e', '#52b788'];
