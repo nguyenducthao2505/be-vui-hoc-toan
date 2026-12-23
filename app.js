@@ -36,11 +36,17 @@ function stickerBook() {
 }
 
 function parentGate() {
-  setTitle('Góc bố mẹ'); const a = rnd(6, 9), b = rnd(6, 9);
-  app.innerHTML = `<div class="panel gate"><div>🔒 Dành cho bố mẹ</div><div>${a} × ${b} = ?</div>
-    <input type="number" inputmode="numeric" id="gateIn"><button class="btn primary" id="gateOk">Vào</button></div>`;
-  const ok = () => { if (+$('#gateIn').value === a * b) parentScreen(); else { $('#gateIn').value = ''; toast('Chưa đúng'); } };
-  $('#gateOk').onclick = ok; $('#gateIn').onkeydown = e => { if (e.key === 'Enter') ok(); };
+  // Bàn phím số vẽ sẵn trên màn hình: không dùng bàn phím của máy (tránh lỗi bấm "Vào" khi bàn phím Android đang mở)
+  setTitle('Góc bố mẹ'); const a = rnd(6, 9), b = rnd(6, 9); let v = '';
+  app.innerHTML = `<div class="panel gate"><div>🔒 Dành cho bố mẹ</div><div>${a} × ${b} = <span id="gateIn" class="gate-val">?</span></div>
+    <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✔'].map(k => `<button class="btn key" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+  const show = () => { $('#gateIn').textContent = v || '?'; };
+  const ok = () => { if (+v === a * b) parentScreen(); else { v = ''; show(); toast('Chưa đúng, thử lại nhé'); } };
+  app.querySelectorAll('.key').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.k;
+    if (k === '⌫') v = v.slice(0, -1); else if (k === '✔') return ok(); else if (v.length < 2) v += k;
+    show(); if (v.length === 2) setTimeout(ok, 250);
+  });
 }
 
 function parentScreen() {
