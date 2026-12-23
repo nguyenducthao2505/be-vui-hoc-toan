@@ -50,7 +50,7 @@ function parentGate() {
 }
 
 function parentScreen() {
-  const voices = TTS.ok ? speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)) : [];
+  const voices = 'speechSynthesis' in window ? speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)) : [];
   const rows = Object.entries(MODULES).map(([k, m]) => { const s = progress.stats[k] || { ok: 0, total: 0 }; return `<tr><td>${m.ic} ${m.name}</td><td>${s.ok}/${s.total}</td><td>${s.total ? Math.round(s.ok / s.total * 100) + '%' : '–'}</td></tr>`; }).join('');
   app.innerHTML = `<div class="panel">
     <h2>⚙️ Cài đặt</h2>
