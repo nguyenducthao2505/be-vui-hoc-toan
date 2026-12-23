@@ -335,3 +335,15 @@ body.princess .cloud{opacity:.55}
 .guide-card h2{margin:0 0 10px;font-size:clamp(26px,3.6vw,36px);color:#7b2cbf}
 .guide-card p{font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.5;margin:0 0 16px}
 .quiz-top .help{width:46px;height:46px;font-size:22px}
+
+/* Làm mềm giao diện (23/12/2026) */
+.tile{position:relative;overflow:hidden;min-height:178px;border:3px solid rgba(255,255,255,.6);background-image:linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.1) 42%,rgba(0,0,0,.07) 100%)!important;box-shadow:0 7px 0 rgba(0,0,0,.14),0 14px 26px rgba(120,60,160,.2);text-shadow:0 2px 0 rgba(0,0,0,.2);transition:transform .12s,box-shadow .12s}
+.tile:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.14),0 6px 12px rgba(120,60,160,.2)}
+.tile .ic .tile-art{width:100px;height:100px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.2))}
+.visual{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:4px solid rgba(255,255,255,.95);box-shadow:0 10px 30px rgba(120,60,160,.18)}
+.visual .objs .art{width:1.55em;height:1.55em}
+.opt{background:linear-gradient(180deg,#fff 0%,#fbf0ff 100%);border:4px solid #fff;color:#6a2c91;box-shadow:0 7px 0 #e2c4f3,0 12px 22px rgba(120,60,160,.16);transition:transform .1s,box-shadow .1s}
+.opt:active{transform:translateY(5px);box-shadow:0 2px 0 #e2c4f3}
+.opt svg,.visual svg{filter:drop-shadow(0 4px 3px rgba(0,0,0,.18))}
+.opt.correct{background:linear-gradient(#d8ffe2,#a8eebb)}
+.opt.wrong{background:linear-gradient(#ffe3ea,#ffc2cf)}
