@@ -6,7 +6,7 @@ const app = document.getElementById('app');
 const LESSON_ORDER = ['dem', 'chuc', 'tachgop', 'cong', 'tru', 'loivan', 'tranh', 'sosanh', 'hinh', 'quyluat', 'vitri', 'thutu', 'dongho', 'dodai'];
 
 function home() {
-  setTitle('Bé Vui Học Toán');
+  setTitle('Bé Vui Học Toán'); setScene('nen-trang-chu');
   const name = settings.childName ? ' ' + escapeHtml(settings.childName) : '';
   const mTile = k => { const m = MODULES[k], st = progress.stats[k]; return tile('bai/' + k, m.icon && hasArt(m.icon) ? art(m.icon, 'tile-art') : m.ic, m.name, m.sub, m.color, st ? `<span class="badge">✔ ${st.ok}</span>` : ''); };
   const tile = (h, ic, nm, sub, color, badge = '') => `<button class="tile" style="background:${color}" data-h="${h}"><span class="ic">${ic}</span>${nm}<small>${sub}</small>${badge}</button>`;
@@ -31,7 +31,7 @@ function stickerBook() {
   setTitle('Bộ sưu tập');
   const list = progress.stickers;
   app.innerHTML = `<div class="panel"><div class="row">${Owl.html('small')}<h2>Hình dán của bé: ${list.length}</h2></div>
-    ${list.length ? `<div class="sbook">${list.map((s, k) => `<span style="animation-delay:${Math.min(k, 40) * 40}ms">${s}</span>`).join('')}</div>` : '<p style="font-size:22px">Con hãy làm xong một bài học hoặc trò chơi để nhận hình dán nhé!</p>'}</div>`;
+    ${list.length ? `<div class="sbook">${list.map((s, k) => `<span style="animation-delay:${Math.min(k, 40) * 40}ms">${stickerHTML(s)}</span>`).join('')}</div>` : '<p style="font-size:22px">Con hãy làm xong một bài học hoặc trò chơi để nhận hình dán nhé!</p>'}</div>`;
   TTS.say(list.length ? `Con đã có ${numWord(Math.min(list.length, 99))} hình dán. Giỏi quá!` : 'Con chưa có hình dán nào. Mình cùng học để nhận hình dán nhé!');
 }
 

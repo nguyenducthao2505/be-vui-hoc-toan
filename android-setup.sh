@@ -13,7 +13,7 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
 done
 cat > $RES/values/ic_launcher_background.xml <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">#F49AC1</color></resources>
+<resources><color name="ic_launcher_background">#DDC4DA</color></resources>
 XML
 
 # Màn hình chờ: nền hồng + biểu tượng ở giữa, đúng kích thước từng tệp

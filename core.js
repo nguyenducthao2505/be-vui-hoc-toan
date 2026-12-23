@@ -265,7 +265,7 @@ const FAIRY_SVG = `<svg viewBox="0 0 100 120"><defs>
 /* ==== Kho hình ảnh ====
    Ảnh vẽ bằng Gemini đặt trong thư mục img/ (tên-tệp.webp). Tệp nào đã có thì ghi tên vào ART_LIST;
    chưa có thì ứng dụng tự dùng biểu tượng emoji thay thế, nên app luôn chạy được. */
-const ART_LIST = new Set([/*ART_LIST*/'tien-goc', 'tien-chao', 'tien-chi', 'tien-reo', 'tien-dong-vien', 'tien-nghi', 'vuong-mien', 'kim-cuong', 'vo-so', 'ngoc-trai', 'ky-lan', 'banh-cupcake', 'no', 'hoa-hong', 'hoa-tulip', 'buom', 'dau-tay', 'tao', 'ngoi-sao', 'trai-tim', 'bong-bay', 'ca-nho', 'keo-mut', 'gau-bong', 'hop-qua', 'nhan', 'nen-dong-co', 'nen-lau-dai', 'nen-bien', 'nen-lop-hoc', 'nen-tiec-tra', 'nen-dem', 'ban-na', 'ban-chi', 'ban-an', 'ban-binh', 'ban-minh', 'meo-con', 'tho-con', 'ga-con', 'ech-con', 'chim-non', 'dua-hau', 'cam', 'chuoi', 'gio', 'dia', 'ruong-bau', 'be-ca', 'dong-ho-tron', 'banh-quy', 'guong-tron', 'cua-so', 'khung-anh', 'goi-vuong', 'mieng-dua', 'mu-tiec', 'banh-kep', 'cua-ra-vao', 'quyen-sach', 'thanh-socola', 'xuc-xac', 'khoi-go', 'hop-qua-vuong', 'hop-giay', 'ic-hoc-so', 'ic-dem', 'ic-chuc', 'ic-tach-gop', 'ic-cong', 'ic-tru', 'ic-loi-van', 'ic-tranh', 'ic-so-sanh', 'ic-hinh', 'ic-quy-luat', 'ic-vi-tri', 'ic-thu-tu', 'ic-dong-ho', 'ic-do-dai', 'ic-t-dem-hinh', 'ic-t-can', 'ic-t-xep-hang', 'ic-t-o-so', 'ic-t-day-so', 'ic-t-thap', 'ic-t-khoi', 'ic-t-suy-luan', 'ic-t-nhom', 'ic-on-tap', 'hop-sua', 'hop-qua-dai']);
+const ART_LIST = new Set([/*ART_LIST*/'but-chi', 'cup', 'huy-chuong', 'ruong-mo', 'binh-phep', 'huy-hieu', 'dua-phep', 'tim-hong', 'cau-vong', 'vo-so-ngoc', 'kv-vuong', 'kv-chu-nhat', 'kv-tam-giac', 'kv-tron', 'kv-lap-phuong', 'kv-hop', 'kv-cau', 'kv-tru', 'kv-non', 'nen-may', 'nen-trang-chu', 'tien-goc', 'tien-chao', 'tien-chi', 'tien-reo', 'tien-dong-vien', 'tien-nghi', 'vuong-mien', 'kim-cuong', 'vo-so', 'ngoc-trai', 'ky-lan', 'banh-cupcake', 'no', 'hoa-hong', 'hoa-tulip', 'buom', 'dau-tay', 'tao', 'ngoi-sao', 'trai-tim', 'bong-bay', 'ca-nho', 'keo-mut', 'gau-bong', 'hop-qua', 'nhan', 'nen-dong-co', 'nen-lau-dai', 'nen-bien', 'nen-lop-hoc', 'nen-tiec-tra', 'nen-dem', 'ban-na', 'ban-chi', 'ban-an', 'ban-binh', 'ban-minh', 'meo-con', 'tho-con', 'ga-con', 'ech-con', 'chim-non', 'dua-hau', 'cam', 'chuoi', 'gio', 'dia', 'ruong-bau', 'be-ca', 'dong-ho-tron', 'banh-quy', 'guong-tron', 'cua-so', 'khung-anh', 'goi-vuong', 'mieng-dua', 'mu-tiec', 'banh-kep', 'cua-ra-vao', 'quyen-sach', 'thanh-socola', 'xuc-xac', 'khoi-go', 'hop-qua-vuong', 'hop-giay', 'ic-hoc-so', 'ic-dem', 'ic-chuc', 'ic-tach-gop', 'ic-cong', 'ic-tru', 'ic-loi-van', 'ic-tranh', 'ic-so-sanh', 'ic-hinh', 'ic-quy-luat', 'ic-vi-tri', 'ic-thu-tu', 'ic-dong-ho', 'ic-do-dai', 'ic-t-dem-hinh', 'ic-t-can', 'ic-t-xep-hang', 'ic-t-o-so', 'ic-t-day-so', 'ic-t-thap', 'ic-t-khoi', 'ic-t-suy-luan', 'ic-t-nhom', 'ic-on-tap', 'hop-sua', 'hop-qua-dai']);
 const hasArt = k => ART_LIST.has(k);
 const artSrc = k => `img/${k}.webp`;
 const ART = {
@@ -288,7 +288,10 @@ const ART = {
   'xuc-xac': ['🎲', 'xúc xắc'], 'khoi-go': ['🧊', 'khối gỗ'], 'hop-qua-vuong': ['🎁', 'hộp quà'],
   'hop-giay': ['👟', 'hộp giày'], 'hop-sua': ['🥛', 'hộp sữa'], 'hop-qua-dai': ['📦', 'hộp quà dài'],
   // phần thưởng
-  'cup': ['🏆', 'cúp'], 'huy-chuong': ['🏅', 'huy chương'], 'ruong-mo': ['💰', 'rương báu'], 'binh-phep': ['🧪', 'bình phép'], 'huy-hieu': ['🌟', 'huy hiệu']
+  'cup': ['🏆', 'cúp'], 'huy-chuong': ['🏅', 'huy chương'], 'ruong-mo': ['💰', 'rương báu'], 'binh-phep': ['🧪', 'bình phép'], 'huy-hieu': ['🌟', 'huy hiệu'],
+  'dua-phep': ['🪄', 'đũa phép'], 'tim-hong': ['💖', 'trái tim'], 'cau-vong': ['🌈', 'cầu vồng'], 'vo-so-ngoc': ['🐚', 'vỏ sò ngọc trai'],
+  'kv-vuong': ['🟪', 'hình vuông'], 'kv-chu-nhat': ['▬', 'hình chữ nhật'], 'kv-tam-giac': ['🔺', 'hình tam giác'], 'kv-tron': ['🟣', 'hình tròn'],
+  'kv-lap-phuong': ['🧊', 'khối lập phương'], 'kv-hop': ['📦', 'khối hộp chữ nhật'], 'kv-cau': ['⚽', 'khối cầu'], 'kv-tru': ['🥫', 'khối trụ'], 'kv-non': ['🍦', 'khối nón']
 };
 function art(k, cls = '') { const a = ART[k] || ['❓', k]; return hasArt(k) ? `<img class="art ${cls}" src="${artSrc(k)}" alt="" draggable="false">` : `<span class="emo ${cls}">${a[0]}</span>`; }
 const artName = k => (ART[k] || ['', k])[1];
@@ -333,6 +336,10 @@ function go(h) { location.hash = h; }
 const THINGS_ANIMAL = [['🍎', 'quả táo'], ['🍌', 'quả chuối'], ['🐟', 'con cá'], ['🐥', 'chú gà con'], ['⭐', 'ngôi sao'], ['🚗', 'chiếc ô tô'], ['🎈', 'quả bóng bay'], ['🐞', 'con bọ rùa'], ['🍓', 'quả dâu'], ['🐶', 'chú cún'], ['🌸', 'bông hoa'], ['🦋', 'con bướm'], ['🐢', 'chú rùa'], ['🍊', 'quả cam']];
 const PRINCESS_KEYS = ['vuong-mien', 'kim-cuong', 'vo-so', 'ngoc-trai', 'ky-lan', 'banh-cupcake', 'no', 'hoa-hong', 'hoa-tulip', 'buom', 'dau-tay', 'tao', 'ngoi-sao', 'trai-tim', 'bong-bay', 'ca-nho', 'keo-mut', 'gau-bong', 'hop-qua', 'nhan'];
 const THINGS = [];
+/* Hình dán: 'art:<khoá>' là ảnh Gemini, còn lại là emoji (bản cũ) */
+const STICKER_ART = ['cup', 'huy-chuong', 'ruong-mo', 'binh-phep', 'huy-hieu', 'dua-phep', 'tim-hong', 'cau-vong', 'vo-so-ngoc', 'but-chi', 'vuong-mien', 'kim-cuong', 'ky-lan', 'banh-cupcake', 'no', 'hoa-hong', 'buom', 'gau-bong', 'hop-qua', 'nhan', 'keo-mut', 'bong-bay', 'meo-con', 'tho-con'];
+const newSticker = () => { const ks = STICKER_ART.filter(hasArt); return ks.length ? 'art:' + pick(ks) : pick(STICKERS); };
+const stickerHTML = (s, cls = 'stk') => s.startsWith('art:') ? art(s.slice(4), cls) : s;
 function applyTheme() {
   THINGS.splice(0, THINGS.length, ...(settings.theme === 'princess' ? PRINCESS_KEYS.map(k => [art(k), artName(k), k]) : THINGS_ANIMAL));
   document.body.classList.toggle('princess', settings.theme === 'princess');

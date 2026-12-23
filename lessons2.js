@@ -111,13 +111,13 @@ function genShape2() {
   if (v === 0) {
     const keys = Object.keys(REAL_SHAPES); const t = pick(keys); const others = shuffle(keys.filter(k => k !== t)).slice(0, 2);
     const items = shuffle([[pick(REAL_SHAPES[t][1]), t], ...others.map(o => [pick(REAL_SHAPES[o][1]), o])]);
-    return { prompt: `Đồ vật nào có dạng ${REAL_SHAPES[t][0]}?`, speech: `Đồ vật nào có dạng ${REAL_SHAPES[t][0]}?`, visual: `<div style="font-size:64px">🔍</div>`,
+    return { prompt: `Đồ vật nào có dạng ${REAL_SHAPES[t][0]}?`, speech: `Đồ vật nào có dạng ${REAL_SHAPES[t][0]}?`, visual: hasArt(KV[t]) ? art(KV[t], 'big-art') : `<div style="font-size:64px">🔍</div>`,
       options: items.map(([k, sh]) => ({ html: art(k, 'opt-art'), value: sh, name: `${artName(k)}, có dạng ${REAL_SHAPES[sh][0]}` })), answer: t, parse: null,
       explain: `Đúng rồi, nó có dạng ${REAL_SHAPES[t][0]}.` };
   }
   if (v === 1) {
     const cube = Math.random() < .5;
-    return { prompt: 'Đây là khối gì?', speech: 'Con quan sát nhé. Đây là khối gì?', visual: cube ? cubeSVG(90, 90, 70) : cubeSVG(150, 70, 60, '#ff8fab'),
+    return { prompt: 'Đây là khối gì?', speech: 'Con quan sát nhé. Đây là khối gì?', visual: hasArt('kv-hop') && Math.random() < .5 ? art(cube ? 'kv-lap-phuong' : 'kv-hop', 'big-art') : cube ? cubeSVG(90, 90, 70) : cubeSVG(150, 70, 60, '#ff8fab'),
       options: [{ html: 'Khối lập phương', value: 'lp' }, { html: 'Khối hộp chữ nhật', value: 'hcn' }], optClass: 'text', answer: cube ? 'lp' : 'hcn',
       parse: t => /lập phương/i.test(t) ? 'lp' : /hộp|chữ nhật/i.test(t) ? 'hcn' : null,
       explain: cube ? 'Khối lập phương có các mặt đều là hình vuông.' : 'Khối hộp chữ nhật có mặt là hình chữ nhật.' };
@@ -213,5 +213,5 @@ MODULES.cong.gen = () => Math.random() < .4 ? genStoryAdd() : genAdd();
 MODULES.tru.gen = () => Math.random() < .4 ? genStorySub() : genSub();
 Object.assign(MODULES.dem, { bg: 'nen-dong-co', icon: 'ic-dem' }); Object.assign(MODULES.sosanh, { bg: 'nen-bien', icon: 'ic-so-sanh' });
 Object.assign(MODULES.cong, { bg: 'nen-lau-dai', icon: 'ic-cong' }); Object.assign(MODULES.tru, { bg: 'nen-dem', icon: 'ic-tru' });
-Object.assign(MODULES.hinh, { bg: 'nen-lop-hoc', icon: 'ic-hinh' }); Object.assign(MODULES.quyluat, { bg: 'nen-dem', icon: 'ic-quy-luat' });
+Object.assign(MODULES.hinh, { bg: 'nen-lop-hoc', icon: 'ic-hinh' }); Object.assign(MODULES.quyluat, { bg: 'nen-may', icon: 'ic-quy-luat' });
 Object.assign(MODULES.vitri, { bg: 'nen-lau-dai', icon: 'ic-vi-tri' }); Object.assign(MODULES.chuc, { bg: 'nen-lop-hoc', icon: 'ic-chuc' });

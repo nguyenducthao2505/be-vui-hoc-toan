@@ -347,3 +347,8 @@ body.princess .cloud{opacity:.55}
 .opt svg,.visual svg{filter:drop-shadow(0 4px 3px rgba(0,0,0,.18))}
 .opt.correct{background:linear-gradient(#d8ffe2,#a8eebb)}
 .opt.wrong{background:linear-gradient(#ffe3ea,#ffc2cf)}
+.trophy-art{width:150px;height:150px}
+.trophy .art{animation:none}
+.sticker .stk{width:110px;height:110px}
+.sbook .stk{width:72px;height:72px}
+.visual .big-art{width:clamp(150px,22vw,230px);height:clamp(150px,22vw,230px)}

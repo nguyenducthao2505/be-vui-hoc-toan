@@ -150,8 +150,8 @@ const TIMO = {
   t_can: { name: 'Cân thăng bằng', ic: '⚖️', color: '#118ab2', sub: 'Nặng bằng mấy?', gen: genBalance, bg: 'nen-tiec-tra', icon: 'ic-t-can' },
   t_hang: { name: 'Xếp hàng', ic: '🚶', color: '#06d6a0', sub: 'Đứng thứ mấy?', gen: genQueue, bg: 'nen-lau-dai', icon: 'ic-t-xep-hang' },
   t_oso: { name: 'Ô số bí ẩn', ic: '❓', color: '#ffb703', sub: '? + 3 = 8', gen: genMystery, bg: 'nen-dem', icon: 'ic-t-o-so' },
-  t_day: { name: 'Dãy số quy luật', ic: '🔢', color: '#8338ec', sub: 'Số tiếp theo', gen: genSeq, bg: 'nen-dem', icon: 'ic-t-day-so' },
-  t_thap: { name: 'Tháp số', ic: '🧱', color: '#fb5607', sub: 'Cộng hai ô dưới', gen: genPyramid, bg: 'nen-lau-dai', icon: 'ic-t-thap' },
+  t_day: { name: 'Dãy số quy luật', ic: '🔢', color: '#8338ec', sub: 'Số tiếp theo', gen: genSeq, bg: 'nen-may', icon: 'ic-t-day-so' },
+  t_thap: { name: 'Tháp số', ic: '🧱', color: '#fb5607', sub: 'Cộng hai ô dưới', gen: genPyramid, bg: 'nen-may', icon: 'ic-t-thap' },
   t_khoi: { name: 'Đếm khối', ic: '🧊', color: '#ff006e', sub: 'Khối lập phương', gen: genCubes, bg: 'nen-lop-hoc', icon: 'ic-t-khoi' },
   t_logic: { name: 'Suy luận', ic: '🧠', color: '#3a86ff', sub: 'Ai cao nhất? Mấy tuổi?', gen: genLogic, bg: 'nen-dong-co', icon: 'ic-t-suy-luan' },
   t_nhom: { name: 'Nhóm bằng nhau', ic: '🐥', color: '#2a9d8f', sub: 'Đếm chân, đếm cánh', gen: genGroups, bg: 'nen-dong-co', icon: 'ic-t-nhom' }

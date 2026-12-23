@@ -87,12 +87,13 @@ function genSub() {
 }
 
 /* 5. Hình học */
+const KV = { tron: 'kv-tron', vuong: 'kv-vuong', tamgiac: 'kv-tam-giac', chunhat: 'kv-chu-nhat', lapphuong: 'kv-lap-phuong', hopcn: 'kv-hop' };
 function genShape() {
-  const keys = Object.keys(SHAPES); const t = pick(keys); const v = rnd(0, 4);
+  const keys = Object.keys(SHAPES); const t = pick(keys); const v = rnd(0, 4); const candy = hasArt('kv-tron') && Math.random() < .5;
   if (v <= 1) { // Chạm vào hình ...
     const opts = shuffle([t, ...shuffle(keys.filter(k => k !== t)).slice(0, 2)]);
     return { prompt: `Chạm vào ${SHAPES[t]}`, speech: `Con hãy chạm vào ${SHAPES[t]}.`, visual: `<div style="font-size:70px">🔍</div>`,
-      options: opts.map(k => ({ html: shapeSVG(k, pick(COLORS), 100), value: k, name: SHAPES[k] })), answer: t, parse: parseShape, explain: `Đây là ${SHAPES[t]}.` };
+      options: opts.map(k => ({ html: candy ? art(KV[k], 'opt-art') : shapeSVG(k, pick(COLORS), 100), value: k, name: SHAPES[k] })), answer: t, parse: parseShape, explain: `Đây là ${SHAPES[t]}.` };
   }
   if (v <= 3) { // Đếm hình
     const cnt = rnd(1, 4); const others = keys.filter(k => k !== t);
@@ -103,7 +104,7 @@ function genShape() {
   }
   // Đây là hình gì?
   const opts = shuffle([t, ...shuffle(keys.filter(k => k !== t)).slice(0, 2)]);
-  return { prompt: 'Đây là hình gì?', speech: 'Đây là hình gì? Con nói to tên hình hoặc chọn nhé.', visual: shapeSVG(t, pick(COLORS), 180),
+  return { prompt: 'Đây là hình gì?', speech: 'Đây là hình gì? Con nói to tên hình hoặc chọn nhé.', visual: candy ? art(KV[t], 'big-art') : shapeSVG(t, pick(COLORS), 180),
     options: opts.map(k => ({ html: SHAPES[k].replace('hình ', 'Hình '), value: k, name: SHAPES[k] })), optClass: 'text', answer: t, parse: parseShape, explain: `Đây là ${SHAPES[t]}.` };
 }
 
@@ -224,12 +225,12 @@ function runQuiz(key, { count = 10, mixed = false, listenAuto = settings.autoLis
 /* ---- Màn hình hoàn thành ---- */
 function finishScreen({ score, count, again, title = 'Hoàn thành!' }) {
   screenTok++; // dừng mọi việc đang chạy của màn trước
-  const sticker = pick(STICKERS); progress.stickers.push(sticker); save();
+  const sticker = newSticker(); progress.stickers.push(sticker); save();
   sfx.win(); Confetti.burst(null, null, 160); setTimeout(() => Confetti.burst(innerWidth * .2, innerHeight * .4, 80), 400); setTimeout(() => Confetti.burst(innerWidth * .8, innerHeight * .4, 80), 800);
   const stars = count ? '⭐'.repeat(Math.min(score, 10)) + '☆'.repeat(Math.max(0, Math.min(count, 10) - Math.min(score, 10))) : '';
-  app.innerHTML = `<div class="finish">${Owl.html()}<div class="trophy">🏆</div><h2>${title}</h2>
+  app.innerHTML = `<div class="finish">${Owl.html()}<div class="trophy">${art('cup', 'trophy-art')}</div><h2>${title}</h2>
     ${count ? `<div class="score">${stars}</div><p style="font-size:22px;font-weight:800">Đúng ngay lần đầu: ${score}/${count} câu</p>` : `<p style="font-size:22px;font-weight:800">Con được ${score} ⭐</p>`}
-    <div style="font-size:22px;font-weight:800">Hình dán mới: <span class="sticker">${sticker}</span></div>
+    <div style="font-size:22px;font-weight:800">Hình dán mới: <span class="sticker">${stickerHTML(sticker)}</span></div>
     <div class="row"><button class="btn primary again">🔁 Chơi lại</button><button class="btn home">🏠 Trang chủ</button></div></div>`;
   Owl.mood('happy');
   $('.again', app).onclick = () => { screenTok++; again(); };
