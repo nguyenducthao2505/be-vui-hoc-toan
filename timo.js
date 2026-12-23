@@ -153,7 +153,7 @@ const TIMO = {
   t_day: { name: 'Dãy số quy luật', ic: '🔢', color: '#8338ec', sub: 'Số tiếp theo', gen: genSeq, bg: 'nen-may', icon: 'ic-t-day-so' },
   t_thap: { name: 'Tháp số', ic: '🧱', color: '#fb5607', sub: 'Cộng hai ô dưới', gen: genPyramid, bg: 'nen-may', icon: 'ic-t-thap' },
   t_khoi: { name: 'Đếm khối', ic: '🧊', color: '#ff006e', sub: 'Khối lập phương', gen: genCubes, bg: 'nen-lop-hoc', icon: 'ic-t-khoi' },
-  t_logic: { name: 'Suy luận', ic: '🧠', color: '#3a86ff', sub: 'Ai cao nhất? Mấy tuổi?', gen: genLogic, bg: 'nen-dong-co', icon: 'ic-t-suy-luan' },
-  t_nhom: { name: 'Nhóm bằng nhau', ic: '🐥', color: '#2a9d8f', sub: 'Đếm chân, đếm cánh', gen: genGroups, bg: 'nen-dong-co', icon: 'ic-t-nhom' }
+  t_logic: { name: 'Suy luận', ic: '🧠', color: '#3a86ff', sub: 'Ai cao nhất? Mấy tuổi?', gen: genLogic, bg: 'nen-rung-nam', icon: 'ic-t-suy-luan' },
+  t_nhom: { name: 'Nhóm bằng nhau', ic: '🐥', color: '#2a9d8f', sub: 'Đếm chân, đếm cánh', gen: genGroups, bg: 'nen-rung-nam', icon: 'ic-t-nhom' }
 };
 Object.assign(MODULES, TIMO);

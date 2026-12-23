@@ -199,11 +199,11 @@ function genLength() {
 /* Gắn các bài mới vào danh mục bài học */
 Object.assign(MODULES, {
   tachgop: { name: 'Tách – gộp số', ic: '🧺', color: '#ff8fab', sub: 'Mấy và mấy?', gen: genBond, bg: 'nen-dong-co', icon: 'ic-tach-gop' },
-  loivan: { name: 'Toán có lời văn', ic: '📖', color: '#4cc9f0', sub: 'Thêm vào, bớt đi', gen: () => Math.random() < .5 ? genStoryAdd() : genStorySub(), bg: 'nen-tiec-tra', icon: 'ic-loi-van' },
-  tranh: { name: 'Nhìn tranh viết phép tính', ic: '🖼️', color: '#f77f00', sub: 'Chọn phép tính đúng', gen: genPicEq, bg: 'nen-dong-co', icon: 'ic-tranh' },
+  loivan: { name: 'Toán có lời văn', ic: '📖', color: '#4cc9f0', sub: 'Thêm vào, bớt đi', gen: () => Math.random() < .5 ? genStoryAdd() : genStorySub(), bg: 'nen-tiem-banh', icon: 'ic-loi-van' },
+  tranh: { name: 'Nhìn tranh viết phép tính', ic: '🖼️', color: '#f77f00', sub: 'Chọn phép tính đúng', gen: genPicEq, bg: 'nen-tiem-banh', icon: 'ic-tranh' },
   thutu: { name: 'Thứ tự', ic: '🥇', color: '#06d6a0', sub: 'Thứ nhất, thứ hai…', gen: genOrder, bg: 'nen-lau-dai', icon: 'ic-thu-tu' },
   dongho: { name: 'Xem đồng hồ', ic: '⏰', color: '#3a86ff', sub: 'Giờ đúng', gen: genClock, bg: 'nen-lop-hoc', icon: 'ic-dong-ho' },
-  dodai: { name: 'Đo độ dài', ic: '📏', color: '#8338ec', sub: 'Dài hơn, ngắn hơn', gen: genLength, bg: 'nen-lop-hoc', icon: 'ic-do-dai' }
+  dodai: { name: 'Đo độ dài', ic: '📏', color: '#8338ec', sub: 'Dài hơn, ngắn hơn', gen: genLength, bg: 'nen-rung-nam', icon: 'ic-do-dai' }
 });
 // mở rộng các bài cũ bằng nhiều dạng hơn
 MODULES.sosanh.gen = () => Math.random() < .5 ? genCompare() : genCompare2();
@@ -214,4 +214,4 @@ MODULES.tru.gen = () => Math.random() < .4 ? genStorySub() : genSub();
 Object.assign(MODULES.dem, { bg: 'nen-dong-co', icon: 'ic-dem' }); Object.assign(MODULES.sosanh, { bg: 'nen-bien', icon: 'ic-so-sanh' });
 Object.assign(MODULES.cong, { bg: 'nen-lau-dai', icon: 'ic-cong' }); Object.assign(MODULES.tru, { bg: 'nen-dem', icon: 'ic-tru' });
 Object.assign(MODULES.hinh, { bg: 'nen-lop-hoc', icon: 'ic-hinh' }); Object.assign(MODULES.quyluat, { bg: 'nen-may', icon: 'ic-quy-luat' });
-Object.assign(MODULES.vitri, { bg: 'nen-lau-dai', icon: 'ic-vi-tri' }); Object.assign(MODULES.chuc, { bg: 'nen-lop-hoc', icon: 'ic-chuc' });
+Object.assign(MODULES.vitri, { bg: 'nen-lau-dai', icon: 'ic-vi-tri' }); Object.assign(MODULES.chuc, { bg: 'nen-tiem-banh', icon: 'ic-chuc' });
