@@ -12,7 +12,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bvht_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bvht_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = Object.assign({ pack: true, guide: true, max: 100, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
+const settings = Object.assign({ pack: true, guide: true, qcount: 15, max: 100, rate: 0.9, voice: true, sfx: true, autoListen: false, childName: '', theme: 'princess', mascot: 'tien' }, store.get('settings', {}));
 const progress = Object.assign({ stars: 0, stickers: [], stats: {}, videos: [] }, store.get('progress', {}));
 // Phạm vi học: 20, 40, 60 hoặc 100 (mặc định 100). Máy đã cài bản cũ tự chuyển sang 100 một lần.
 const RANGES = [20, 40, 60, 100];
@@ -376,8 +376,8 @@ function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp
    goneT, goneU: số thanh chục / khối đơn vị bị gạch đi (dùng cho phép trừ) */
 function placeValue(n, goneT = 0, goneU = 0, cls = '') {
   const t = Math.floor(n / 10), u = n % 10;
-  const tens = Array.from({ length: t }, (_, k) => `<span class="ten ${k >= t - goneT ? 'gone' : ''}" style="animation-delay:${k * 70}ms"></span>`).join('');
-  const units = Array.from({ length: u }, (_, k) => `<span class="unit ${k >= u - goneU ? 'gone' : ''}" style="animation-delay:${(t + k) * 70}ms"></span>`).join('');
+  const tens = Array.from({ length: t }, (_, k) => `<span class="ten ${k >= t - goneT ? 'gone' : ''}" style="animation-delay:${k * 70}ms"><b>10</b>${'<i></i>'.repeat(10)}</span>`).join('');
+  const units = Array.from({ length: u }, (_, k) => `<span class="unit ${k >= u - goneU ? 'gone' : ''}" style="animation-delay:${(t + k) * 70}ms"><i></i></span>`).join('');
   return `<div class="pv ${cls}"><div class="pv-t">${tens}</div><div class="pv-u">${units}</div></div>`;
 }
 /* Hiện đồ vật nếu số nhỏ, hiện thanh chục nếu số lớn */

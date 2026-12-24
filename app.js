@@ -57,6 +57,7 @@ function parentScreen() {
     <label>Tên của bé <input type="text" id="sName" value="${escapeHtml(settings.childName)}" placeholder="VD: Bống"></label>
     <label>Chủ đề <select id="sTheme"><option value="princess">👑 Công chúa – Nàng tiên – Tiên cá</option><option value="animal">🐶 Thú cưng – Hoa quả</option></select></label>
     <label>Nhân vật dẫn dắt <select id="sMascot"><option value="tien">🧚 Tiên Nhỏ</option><option value="cu">🦉 Cú Tí Hon</option></select></label>
+    <label>Số câu mỗi bài <select id="sQc">${[10, 15, 20, 30].map(v => `<option value="${v}">${v} câu</option>`).join('')}</select></label>
     <label>Phạm vi số <select id="sMax">${RANGES.map(v => `<option value="${v}">0 – ${v}</option>`).join('')}</select></label>
     <label>Tốc độ đọc <input type="range" id="sRate" min="0.6" max="1.3" step="0.05" value="${settings.rate}"></label>
     <label>Giọng đọc <input type="checkbox" id="sVoice" ${settings.voice ? 'checked' : ''}></label>
@@ -76,10 +77,10 @@ function parentScreen() {
     <table><tr><th>Bài</th><th>Đúng ngay lần đầu</th><th>Tỉ lệ</th></tr>${rows}</table>
     <div class="row" style="margin-top:16px"><button class="btn warn" id="reset">🗑️ Xoá tiến độ</button><button class="btn primary" id="done">✅ Xong</button></div>
   </div>`;
-  $('#sMax').value = String(settings.max); $('#sTheme').value = settings.theme; $('#sMascot').value = settings.mascot;
-  const upd = () => { settings.childName = $('#sName').value.trim().slice(0, 20); settings.max = +$('#sMax').value; settings.rate = +$('#sRate').value; settings.voice = $('#sVoice').checked; settings.sfx = $('#sSfx').checked; settings.autoListen = $('#sAuto').checked; settings.pack = $('#sPack').checked; settings.guide = $('#sGuide').checked; settings.theme = $('#sTheme').value; settings.mascot = $('#sMascot').value; save(); applyTheme(); };
+  $('#sMax').value = String(settings.max); $('#sQc').value = String(settings.qcount || 15); $('#sTheme').value = settings.theme; $('#sMascot').value = settings.mascot;
+  const upd = () => { settings.childName = $('#sName').value.trim().slice(0, 20); settings.max = +$('#sMax').value; settings.qcount = +$('#sQc').value; settings.rate = +$('#sRate').value; settings.voice = $('#sVoice').checked; settings.sfx = $('#sSfx').checked; settings.autoListen = $('#sAuto').checked; settings.pack = $('#sPack').checked; settings.guide = $('#sGuide').checked; settings.theme = $('#sTheme').value; settings.mascot = $('#sMascot').value; save(); applyTheme(); };
   $$('input,select', app).forEach(el => { el.onchange = upd; });
-  $('#testV').onclick = () => { upd(); TTS.say('Xin chào! Mình là Cú Tí Hon. Ba cộng hai bằng năm.'); };
+  $('#testV').onclick = () => { upd(); TTS.say('Xin chào! Mình là ' + Owl.name() + '. Ba cộng hai bằng năm.'); };
   const tm = $('#testM'); if (tm) tm.onclick = async () => { try { const a = await listen(); toast(a.length ? 'Nghe được: ' + a[0] : 'Không nghe thấy gì'); } catch (e) { toast('Lỗi micro: ' + e); } };
   let armed = false;
   $('#reset').onclick = e => { if (!armed) { armed = true; e.target.textContent = 'Bấm lần nữa để xác nhận'; return; } progress.stars = 0; progress.stickers = []; progress.stats = {}; save(); $('#starCount').textContent = 0; toast('Đã xoá tiến độ'); parentScreen(); };

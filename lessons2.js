@@ -31,7 +31,12 @@ function genBond() {
 const ADD_STORIES = [
   ['gio', 'tao', 'Trong giỏ có', 'Bé hái thêm'], ['gio', 'dau-tay', 'Trong giỏ có', 'Mẹ hái thêm'], ['dia', 'banh-cupcake', 'Trên đĩa có', 'Công chúa làm thêm'],
   ['be-ca', 'ca-nho', 'Trong bể có', 'Bố thả thêm'], ['ruong-bau', 'kim-cuong', 'Trong rương có', 'Nàng tiên tìm thêm'], ['ruong-bau', 'ngoc-trai', 'Trong rương có', 'Tiên cá nhặt thêm'],
-  [null, 'buom', 'Trong vườn có', 'Bay đến thêm'], [null, 'chim-non', 'Trên cành có', 'Bay đến thêm'], [null, 'bong-bay', 'Bé có', 'Bà mua thêm']
+  [null, 'buom', 'Trong vườn có', 'Bay đến thêm'], [null, 'chim-non', 'Trên cành có', 'Bay đến thêm'], [null, 'bong-bay', 'Bé có', 'Bà mua thêm'],
+  ['gio', 'cam', 'Trong giỏ có', 'Bà cho thêm'], ['gio', 'chuoi', 'Trên bàn có', 'Mẹ mua thêm'], ['dia', 'banh-quy', 'Trên đĩa có', 'Chị nướng thêm'],
+  [null, 'hoa-hong', 'Trong bình có', 'Bé cắm thêm'], [null, 'hoa-tulip', 'Ngoài vườn có', 'Bố trồng thêm'], [null, 'ga-con', 'Trong sân có', 'Chạy đến thêm'],
+  [null, 'ech-con', 'Bên hồ có', 'Nhảy đến thêm'], [null, 'tho-con', 'Trên đồi có', 'Chạy đến thêm'], [null, 'meo-con', 'Trong nhà có', 'Đi đến thêm'],
+  [null, 'ngoi-sao', 'Trên trời có', 'Hiện ra thêm'], [null, 'no', 'Công chúa có', 'Mẹ tặng thêm'], [null, 'but-chi', 'Trong hộp có', 'Bé mua thêm'],
+  [null, 'gau-bong', 'Trên giường có', 'Bé được tặng thêm'], [null, 'vo-so', 'Trên bãi biển có', 'Tiên cá nhặt thêm'], [null, 'keo-mut', 'Bé có', 'Ông cho thêm']
 ];
 function genStoryAdd() {
   const [c, k, pre, act] = pick(ADD_STORIES), [a, b] = addPair(), s = a + b, nm = artName(k), u = unitOf(nm), e = art(k);
@@ -45,8 +50,35 @@ function genStoryAdd() {
 /* 3. Toán có lời văn – bớt đi */
 const SUB_STORIES = [
   ['bong-bay', 'Bé có', 'bay mất'], ['chim-non', 'Trên cành có', 'bay đi'], ['banh-cupcake', 'Trên đĩa có', 'đã được ăn'], ['kim-cuong', 'Công chúa có', 'đem tặng bạn'],
-  ['ca-nho', 'Trong bể có', 'bơi sang bể khác'], ['buom', 'Trong vườn có', 'bay đi'], ['keo-mut', 'Bé có', 'chia cho em']
+  ['ca-nho', 'Trong bể có', 'bơi sang bể khác'], ['buom', 'Trong vườn có', 'bay đi'], ['keo-mut', 'Bé có', 'chia cho em'],
+  ['tao', 'Trên cây có', 'bị rụng'], ['cam', 'Trong giỏ có', 'mẹ đem biếu bà'], ['ga-con', 'Trong sân có', 'chạy vào chuồng'], ['ech-con', 'Bên hồ có', 'nhảy xuống nước'],
+  ['hoa-hong', 'Trong vườn có', 'được hái đi'], ['ngoi-sao', 'Trên trời có', 'bị mây che mất'], ['but-chi', 'Trong hộp có', 'bé cho bạn mượn'], ['tho-con', 'Trên đồi có', 'chạy về hang'],
+  ['banh-quy', 'Trên đĩa có', 'đã được ăn'], ['vo-so', 'Trên bãi cát có', 'bị sóng cuốn đi'], ['chuoi', 'Trên bàn có', 'đã được ăn']
 ];
+/* Hai bạn gộp lại, tìm số còn thiếu, cho bạn */
+const STORY_KIDS = ['ban-an', 'ban-binh', 'ban-chi', 'ban-minh', 'ban-na'];
+const STORY_ITEMS = ['tao', 'cam', 'keo-mut', 'but-chi', 'bong-bay', 'hoa-hong', 'banh-quy', 'vo-so', 'ngoi-sao', 'no', 'gau-bong', 'chuoi'];
+function genStoryTwo() {
+  const [x, y] = shuffle(STORY_KIDS).slice(0, 2), k = pick(STORY_ITEMS), [a, b] = addPair(), s2 = a + b, nm = artName(k), u = unitOf(nm), X = artName(x), Y = artName(y);
+  return numQ({ prompt: `<span class="story">Bạn ${X} có ${a} ${nm}, bạn ${Y} có ${b} ${u}. Hỏi cả hai bạn có mấy ${u}?</span>`,
+    speech: `Bạn ${X} có ${numWord(a)} ${nm}, bạn ${Y} có ${numWord(b)} ${u}. Hỏi cả hai bạn có mấy ${u}?`,
+    visual: `<div class="eq"><div class="kidq">${art(x, 'q-art')}${showQty(a, art(k))}</div><span class="opsym">+</span><div class="kidq">${art(y, 'q-art')}${showQty(b, art(k))}</div></div><div class="eq-text">${a} + ${b} = <span class="ans">?</span></div>`,
+    options: numOptions(s2, 0, M20()), answer: s2, explain: `${numWord(a)} cộng ${numWord(b)} bằng ${numWord(s2)}. Cả hai bạn có ${numWord(s2)} ${u}.`, onCorrect: () => { $('.ans', app).textContent = s2; } });
+}
+function genStoryGive() {
+  const [x, y] = shuffle(STORY_KIDS).slice(0, 2), k = pick(STORY_ITEMS), [a, b] = subPair(), r = a - b, nm = artName(k), u = unitOf(nm), X = artName(x), Y = artName(y);
+  return numQ({ prompt: `<span class="story">Bạn ${X} có ${a} ${nm}. ${X} cho bạn ${Y} ${b} ${u}. Hỏi ${X} còn mấy ${u}?</span>`,
+    speech: `Bạn ${X} có ${numWord(a)} ${nm}. ${X} cho bạn ${Y} ${numWord(b)} ${u}. Hỏi ${X} còn mấy ${u}?`,
+    visual: `<div class="kidq">${art(x, 'q-art')}</div>` + (a <= 20 ? objs(a, art(k), j => j >= a - b ? 'gone' : '') : placeValue(a, Math.floor(b / 10), b % 10)) + `<div class="eq-text">${a} − ${b} = <span class="ans">?</span></div>`,
+    options: numOptions(r, 0, M20()), answer: r, explain: `${numWord(a)} trừ ${numWord(b)} còn ${numWord(r)}. Bạn ${X} còn ${numWord(r)} ${u}.`, onCorrect: () => { $('.ans', app).textContent = r; } });
+}
+function genStoryMissing() {
+  const k = pick(STORY_ITEMS), [a, b] = addPair(), s2 = a + b, nm = artName(k), u = unitOf(nm), who = pick(['Mẹ', 'Bố', 'Bà', 'Chị', 'Nàng tiên']);
+  return numQ({ prompt: `<span class="story">Lúc đầu có ${a} ${nm}. ${who} cho thêm một số ${u} nữa, bây giờ có ${s2} ${u}. Hỏi ${who.toLowerCase()} cho thêm mấy ${u}?</span>`,
+    speech: `Lúc đầu có ${numWord(a)} ${nm}. ${who} cho thêm một số ${u} nữa, bây giờ có ${numWord(s2)} ${u}. Hỏi ${who.toLowerCase()} cho thêm mấy ${u}?`,
+    visual: `<div class="eq-text">${a} + <span class="ans">?</span> = ${s2}</div>`,
+    options: numOptions(b, 0, M20()), answer: b, explain: `${numWord(s2)} trừ ${numWord(a)} bằng ${numWord(b)}. ${who} cho thêm ${numWord(b)} ${u}.`, onCorrect: () => { $('.ans', app).textContent = b; } });
+}
 function genStorySub() {
   const [k, pre, act] = pick(SUB_STORIES), [a, b] = subPair(), r = a - b, nm = artName(k), u = unitOf(nm), e = art(k);
   return numQ({ prompt: `<span class="story">${pre} ${a} ${nm}. Có ${b} ${u} ${act}. Hỏi còn lại mấy ${u}?</span>`,
@@ -199,7 +231,7 @@ function genLength() {
 /* Gắn các bài mới vào danh mục bài học */
 Object.assign(MODULES, {
   tachgop: { name: 'Tách – gộp số', ic: '🧺', color: '#ff8fab', sub: 'Mấy và mấy?', gen: genBond, bg: 'nen-dong-co', icon: 'ic-tach-gop' },
-  loivan: { name: 'Toán có lời văn', ic: '📖', color: '#4cc9f0', sub: 'Thêm vào, bớt đi', gen: () => Math.random() < .5 ? genStoryAdd() : genStorySub(), bg: 'nen-tiem-banh', icon: 'ic-loi-van' },
+  loivan: { name: 'Toán có lời văn', ic: '📖', color: '#4cc9f0', sub: 'Thêm vào, bớt đi', gen: () => pick([genStoryAdd, genStoryAdd, genStorySub, genStorySub, genStoryTwo, genStoryGive, genStoryMissing])(), bg: 'nen-tiem-banh', icon: 'ic-loi-van' },
   tranh: { name: 'Nhìn tranh viết phép tính', ic: '🖼️', color: '#f77f00', sub: 'Chọn phép tính đúng', gen: genPicEq, bg: 'nen-tiem-banh', icon: 'ic-tranh' },
   thutu: { name: 'Thứ tự', ic: '🥇', color: '#06d6a0', sub: 'Thứ nhất, thứ hai…', gen: genOrder, bg: 'nen-lau-dai', icon: 'ic-thu-tu' },
   dongho: { name: 'Xem đồng hồ', ic: '⏰', color: '#3a86ff', sub: 'Giờ đúng', gen: genClock, bg: 'nen-lop-hoc', icon: 'ic-dong-ho' },

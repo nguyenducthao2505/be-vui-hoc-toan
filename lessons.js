@@ -168,48 +168,72 @@ const MODULES = {
 };
 
 /* ---- Bộ máy chạy bài học ---- */
-function runQuiz(key, { count = 10, mixed = false, listenAuto = settings.autoListen } = {}) {
-  const tok = screenTok; let i = 0, score = 0;
+/* Nhớ các câu đã gặp gần đây để không lặp lại (lưu trên máy) */
+const Recent = {
+  get(k) { try { return JSON.parse(localStorage.getItem('bvht-recent-' + k) || '[]'); } catch (e) { return []; } },
+  add(k, sig) { const a = this.get(k).filter(x => x !== sig); a.push(sig); try { localStorage.setItem('bvht-recent-' + k, JSON.stringify(a.slice(-80))); } catch (e) {} }
+};
+const qSig = (mk, q) => mk + '|' + String(q.speech) + '|' + String(q.answer) + '|' + String(q.visual || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').slice(0, 60) + '|' + (q.options || []).map(o => o.value).join(',');
+function freshQ(mk) {
+  const seen = new Set(Recent.get(mk)); let q;
+  for (let t = 0; t < 25; t++) { q = MODULES[mk].gen(); if (!seen.has(qSig(mk, q))) break; }
+  Recent.add(mk, qSig(mk, q)); return q;
+}
+
+function runQuiz(key, { count = settings.qcount || 10, mixed = false, listenAuto = settings.autoListen } = {}) {
+  const tok = screenTok, hist = [];
   setTitle(mixed ? 'Ôn tập tổng hợp' : MODULES[key].name);
-  const next = () => {
+  const show = i => {
     if (!alive(tok)) return;
-    if (i >= count) return finishScreen({ score, count, again: () => runQuiz(key, { count, mixed, listenAuto }) });
-    const mk = mixed ? pick(Object.keys(MODULES)) : key; setScene(MODULES[mk].bg);
-    const q = MODULES[mk].gen(); let tries = 0, done = false;
+    TTS.stop(); stopRec();
+    if (i >= count) { const score = hist.filter(h => h && h.first).length; return finishScreen({ score, count, again: () => runQuiz(key, { count, mixed, listenAuto }) }); }
+    if (!hist[i]) { const mk = mixed ? pick(Object.keys(MODULES)) : key; hist[i] = { mk, q: freshQ(mk), tries: 0, done: false, wrong: [] }; }
+    const h = hist[i], q = h.q, mk = h.mk; setScene(MODULES[mk].bg);
+    const answered = hist.filter(x => x && x.done).length;
     app.innerHTML = `<div class="quiz">
-      <div class="quiz-top">${Owl.html('small')}<button class="icon-btn help" aria-label="Hướng dẫn">❓</button><div class="progress"><div style="width:${i / count * 100}%"></div></div><b>${i + 1}/${count}</b></div>
+      <div class="quiz-top">${Owl.html('small')}<button class="icon-btn help" aria-label="Hướng dẫn">❓</button><div class="progress"><div style="width:${answered / count * 100}%"></div></div><b>${i + 1}/${count}</b></div>
       <div class="prompt"><button class="icon-btn speak" aria-label="Nghe lại">🔊</button><span>${q.prompt}</span></div>
-      <div class="visual">${q.visual}</div>
-      <div class="options ${q.optClass || ''}">${q.options.map((o, k) => `<button class="opt ${/<small|<svg/.test(String(o.html)) ? 'col' : ''}" data-k="${k}">${o.html}</button>`).join('')}</div>
+      ${q.visual ? `<div class="visual">${q.visual}</div>` : ''}
+      <div class="options ${q.optClass || ''}">${q.options.map((o, k) => `<button class="opt ${/<small|<svg|<img/.test(String(o.html)) ? 'col' : ''}" data-k="${k}">${o.html}</button>`).join('')}</div>
+      <div class="qnav"><button class="btn nav prev" ${i === 0 ? 'disabled' : ''}>⬅️ Câu trước</button>
       ${SR ? '<button class="mic"><b>🎤</b>Bấm rồi nói đáp án</button>' : ''}
+      <button class="btn nav next">${i + 1 >= count ? 'Xong 🏁' : 'Câu sau ➡️'}</button></div>
       <div class="heard"></div></div>`;
     const btns = $$('.opt', app), heard = $('.heard', app), mic = $('.mic', app);
+    const ansK = q.options.findIndex(x => x.value === q.answer);
+    h.wrong.forEach(k => { btns[k].classList.add('wrong'); btns[k].disabled = true; });
+    if (h.done) { btns[ansK].classList.add('correct'); btns.forEach(b => b.disabled = true); if (q.onCorrect) try { q.onCorrect(); } catch (e) {} }
+    else if (h.tries >= 2) btns[ansK].classList.add('hint');
     const choose = k => {
-      if (done || !alive(tok)) return; const o = q.options[k], b = btns[k];
+      if (h.done || !alive(tok)) return; const o = q.options[k], b = btns[k];
       if (o.value === q.answer) {
-        done = true; stopRec(); b.classList.add('correct'); const first = tries === 0;
-        if (first) { score++; addStar(); } stat(mk, first); sfx.ok(); Confetti.at(b, 40); Owl.mood('happy');
+        h.done = true; h.first = h.tries === 0; stopRec(); b.classList.add('correct');
+        if (h.first) { addStar(); } stat(mk, h.first); sfx.ok(); Confetti.at(b, 40); Owl.mood('happy');
+        $('.progress > div', app).style.width = (hist.filter(x => x && x.done).length / count * 100) + '%';
         if (q.onCorrect) q.onCorrect();
-        TTS.say(pick(PRAISE) + ' ' + (q.explain || '')).then(() => setTimeout(() => { if (alive(tok)) { i++; next(); } }, 350));
+        TTS.say(pick(PRAISE) + ' ' + (q.explain || '')).then(() => setTimeout(() => { if (alive(tok) && cur === i) show(i + 1); }, 350));
       } else {
-        tries++; b.classList.add('wrong'); b.disabled = true; sfx.bad(); Owl.mood('sad');
+        h.tries++; h.wrong.push(k); b.classList.add('wrong'); b.disabled = true; sfx.bad(); Owl.mood('sad');
         TTS.say((o.name ? `Đó là ${o.name}. ` : '') + pick(RETRY));
-        if (tries >= 2) btns[q.options.findIndex(x => x.value === q.answer)].classList.add('hint');
+        if (h.tries >= 2) btns[ansK].classList.add('hint');
       }
     };
+    cur = i;
     btns.forEach(b => b.onclick = () => choose(+b.dataset.k));
+    $('.prev', app).onclick = () => { if (i > 0) show(i - 1); };
+    $('.next', app).onclick = () => show(i + 1);
     $('.speak', app).onclick = () => TTS.say(q.speech);
     $('.help', app).onclick = () => TTS.say(GUIDES[mixed ? 'thuthach' : key] || q.speech);
     const doListen = async () => {
-      if (done || !mic) return; mic.classList.add('listening'); heard.textContent = '👂 Con nói đi...';
+      if (h.done || !mic) return; mic.classList.add('listening'); heard.textContent = '👂 Con nói đi...';
       try {
-        const alts = await listen(); mic.classList.remove('listening'); if (!alive(tok) || done) return;
+        const alts = await listen(); mic.classList.remove('listening'); if (!alive(tok) || h.done || cur !== i) return;
         if (!alts.length) { heard.textContent = 'Chưa nghe rõ, con bấm micro và nói lại nhé.'; return; }
         let val = null; for (const a of alts) { val = q.parse ? q.parse(a) : null; if (val !== null) break; }
         heard.textContent = `Con nói: “${alts[0]}”`;
         const k = q.options.findIndex(o => o.value === val);
         if (k >= 0 && !btns[k].disabled) choose(k);
-        else if (val !== null && val !== q.answer) { tries++; sfx.bad(); Owl.mood('sad'); TTS.say(pick(RETRY)); if (tries >= 2) btns[q.options.findIndex(x => x.value === q.answer)].classList.add('hint'); }
+        else if (val !== null && val !== q.answer) { h.tries++; sfx.bad(); Owl.mood('sad'); TTS.say(pick(RETRY)); if (h.tries >= 2) btns[ansK].classList.add('hint'); }
         else TTS.say(Owl.name() + ' chưa nghe rõ, con nói lại nhé.');
       } catch (e) {
         mic.classList.remove('listening');
@@ -217,9 +241,10 @@ function runQuiz(key, { count = 10, mixed = false, listenAuto = settings.autoLis
       }
     };
     if (mic) mic.onclick = doListen;
-    TTS.say(q.speech).then(() => { if (listenAuto && mic && !done && alive(tok)) doListen(); });
+    if (!h.done) TTS.say(q.speech).then(() => { if (listenAuto && mic && !h.done && alive(tok) && cur === i) doListen(); });
   };
-  next();
+  let cur = -1;
+  show(0);
 }
 
 /* ---- Màn hình hoàn thành ---- */
